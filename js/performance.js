@@ -6,6 +6,7 @@ import { sunLight, moonDirectionalLight, moonLight, moon, moonGlow } from './lig
 import { clouds } from './environment.js';
 import { planetGroup } from './scene.js';
 import * as THREE from 'three';
+import { DeviceCapabilities } from './device-detection.js';
 
 // Performance Manager Class - Auto-adjusts quality based on FPS
 export class PerformanceManager {
@@ -41,6 +42,11 @@ export class PerformanceManager {
         this.frameCounter = 0;
         this.lastFrameTime = performance.now();
 
+        // Cache FPS thresholds (set during initialization to avoid checking device type every frame)
+        this.downgradeFPS = 28;
+        this.downgradeFPSAggressive = 35;
+        this.upgradeFPS = 55;
+
         // Load saved preferences from localStorage
         const savedAuto = localStorage.getItem('autoQuality');
         if (savedAuto !== null) {
@@ -52,6 +58,49 @@ export class PerformanceManager {
             this.currentTier = parseInt(savedTier);
             this.targetTier = this.currentTier;
         }
+
+        // Apply mobile-specific defaults
+        if (DeviceCapabilities.isMobile) {
+            this.applyMobileDefaults();
+        }
+    }
+
+    applyMobileDefaults() {
+        console.log('Applying mobile performance defaults');
+
+        // Set mobile-specific FPS thresholds (lower than desktop)
+        this.downgradeFPS = 24;
+        this.downgradeFPSAggressive = 20;
+        this.upgradeFPS = 35;
+
+        // Start at lower quality tier for mobile
+        if (DeviceCapabilities.isLowPerformance) {
+            // Old Android or lower-end devices: Start at Low quality
+            this.currentTier = 3; // "Low"
+            this.targetTier = 3;
+            console.log('Low-performance mobile device detected - starting at Low quality');
+        } else {
+            // Modern mobile devices: Start at Medium quality
+            this.currentTier = 2; // "Medium"
+            this.targetTier = 2;
+            console.log('Mobile device detected - starting at Medium quality');
+        }
+
+        // Override tier definitions with mobile-optimized settings
+        this.tiers = [
+            // Ultra - Still available but unlikely to be used on mobile
+            { name: 'Ultra', cloudCount: 60, shadowRes: 2048, moonShadowRes: 0, antialiasing: false, moonEnabled: false, updateEveryNFrames: 2 },
+            // High - Reduced for mobile
+            { name: 'High', cloudCount: 50, shadowRes: 1024, moonShadowRes: 0, antialiasing: false, moonEnabled: false, updateEveryNFrames: 2 },
+            // Medium - Mobile default for modern devices
+            { name: 'Medium', cloudCount: 30, shadowRes: 1024, moonShadowRes: 0, antialiasing: false, moonEnabled: false, updateEveryNFrames: 2 },
+            // Low - Mobile default for older devices
+            { name: 'Low', cloudCount: 20, shadowRes: 512, moonShadowRes: 0, antialiasing: false, moonEnabled: false, updateEveryNFrames: 3 },
+            // Very Low - For struggling devices
+            { name: 'Very Low', cloudCount: 10, shadowRes: 512, moonShadowRes: 0, antialiasing: false, moonEnabled: false, updateEveryNFrames: 4 },
+            // Potato - Last resort
+            { name: 'Potato', cloudCount: 5, shadowRes: 256, moonShadowRes: 0, antialiasing: false, moonEnabled: false, updateEveryNFrames: 5 }
+        ];
     }
 
     update(deltaTime) {
@@ -87,14 +136,15 @@ export class PerformanceManager {
 
         let desiredTier = this.currentTier;
 
+        // Use cached FPS thresholds (set during initialization)
         // Check if we need to downgrade
-        if (this.averageFPS < 28) {
+        if (this.averageFPS < this.downgradeFPS) {
             desiredTier = Math.min(5, this.currentTier + 1);
-        } else if (this.averageFPS < 35 && this.currentTier < 3) {
+        } else if (this.averageFPS < this.downgradeFPSAggressive && this.currentTier < 3) {
             desiredTier = Math.min(5, this.currentTier + 1);
         }
         // Check if we can upgrade
-        else if (this.averageFPS > 55 && this.currentTier > 0) {
+        else if (this.averageFPS > this.upgradeFPS && this.currentTier > 0) {
             desiredTier = Math.max(0, this.currentTier - 1);
         }
 

@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { characterGroup, planetGroup } from './scene.js';
-import { GRAVITY, CHARACTER_RADIUS, CHARACTER_HEIGHT, FIXED_TIMESTEP } from './config.js';
+import { GRAVITY, CHARACTER_RADIUS, CHARACTER_HEIGHT, FIXED_TIMESTEP, MAX_AUTO_JUMP_HEIGHT } from './config.js';
 import { SpatialGrid } from './spatial-grid.js';
 
 // Physics state
@@ -240,10 +240,24 @@ export function checkForwardCollision(characterRotation, direction) {
         const obstacleDistance = forwardIntersects[0].distance;
         const stepHeight = obstacleHeight - (characterGroup.position.y - CHARACTER_HEIGHT);
 
-        if (stepHeight > 0.05 || obstacleDistance < 0.15) {
-            return true; // Collision detected
-        }
+        // Check if collision blocks movement
+        const hasCollision = stepHeight > 0.05 || obstacleDistance < 0.15;
+
+        // Determine if obstacle is small enough to auto-jump over
+        const isJumpable = stepHeight > 0 && stepHeight <= MAX_AUTO_JUMP_HEIGHT && obstacleDistance >= 0.15;
+
+        return {
+            hasCollision: hasCollision,
+            stepHeight: stepHeight,
+            obstacleDistance: obstacleDistance,
+            isJumpable: isJumpable
+        };
     }
 
-    return false; // No collision
+    return {
+        hasCollision: false,
+        stepHeight: 0,
+        obstacleDistance: 0,
+        isJumpable: false
+    };
 }

@@ -1,0 +1,116 @@
+// ===================================
+// DEVICE DETECTION
+// ===================================
+// Multi-layered device capability detection for mobile/touch support
+
+export const DeviceCapabilities = {
+    // Primary detection: Touch capability
+    hasTouch: ('ontouchstart' in window) ||
+              (navigator.maxTouchPoints > 0) ||
+              (navigator.msMaxTouchPoints > 0),
+
+    // Screen size detection (secondary)
+    isMobileScreen: window.innerWidth <= 768,
+    isTabletScreen: window.innerWidth > 768 && window.innerWidth <= 1024,
+
+    // User agent detection (tertiary, less reliable but helpful as backup)
+    isMobileUA: /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent),
+
+    // Combined detection (computed)
+    isMobile: false,
+    isDesktop: false,
+
+    // Performance hints based on device type
+    isLowPerformance: false,
+
+    // Orientation
+    isPortrait: window.innerHeight > window.innerWidth,
+    isLandscape: window.innerWidth >= window.innerHeight,
+
+    // Initialize computed values
+    init() {
+        // Mobile if has touch AND (small screen OR mobile UA)
+        // This catches phones and small tablets but not desktop touchscreens
+        this.isMobile = this.hasTouch && (this.isMobileScreen || this.isMobileUA);
+        this.isDesktop = !this.isMobile;
+
+        // Low performance: mobile devices with older Android or other indicators
+        this.isLowPerformance = this.isMobile && /Android|webOS|BlackBerry/i.test(navigator.userAgent);
+
+        // Add orientation change listener
+        window.addEventListener('orientationchange', () => {
+            this.isPortrait = window.innerHeight > window.innerWidth;
+            this.isLandscape = !this.isPortrait;
+
+            // Dispatch custom event for other modules to listen to
+            window.dispatchEvent(new CustomEvent('deviceorientationchanged', {
+                detail: {
+                    isPortrait: this.isPortrait,
+                    isLandscape: this.isLandscape
+                }
+            }));
+        });
+
+        // Also listen to resize (for testing and some edge cases)
+        window.addEventListener('resize', () => {
+            const wasPortrait = this.isPortrait;
+            this.isPortrait = window.innerHeight > window.innerWidth;
+            this.isLandscape = !this.isPortrait;
+
+            // Only dispatch if orientation actually changed
+            if (wasPortrait !== this.isPortrait) {
+                window.dispatchEvent(new CustomEvent('deviceorientationchanged', {
+                    detail: {
+                        isPortrait: this.isPortrait,
+                        isLandscape: this.isLandscape
+                    }
+                }));
+            }
+        });
+
+        console.log('Device Detection:', {
+            hasTouch: this.hasTouch,
+            isMobileScreen: this.isMobileScreen,
+            isMobileUA: this.isMobileUA,
+            isMobile: this.isMobile,
+            isDesktop: this.isDesktop,
+            isLowPerformance: this.isLowPerformance,
+            isPortrait: this.isPortrait,
+            isLandscape: this.isLandscape
+        });
+
+        return this;
+    },
+
+    // Debug helper to force mobile mode (for testing on desktop)
+    forceMobileMode() {
+        this.isMobile = true;
+        this.isDesktop = false;
+        this.hasTouch = true;
+        this.isMobileScreen = true;
+        console.warn('Mobile mode forced - reloading page...');
+        localStorage.setItem('forceMobileMode', 'true');
+        location.reload();
+    },
+
+    // Check if mobile mode was forced
+    checkForcedMode() {
+        if (localStorage.getItem('forceMobileMode') === 'true') {
+            this.isMobile = true;
+            this.isDesktop = false;
+            this.hasTouch = true;
+            this.isMobileScreen = true;
+            console.warn('Mobile mode is FORCED (for testing)');
+        }
+    },
+
+    // Clear forced mode
+    clearForcedMode() {
+        localStorage.removeItem('forceMobileMode');
+        console.log('Forced mobile mode cleared - reload to apply');
+    }
+};
+
+// Make forceMobileMode globally accessible for debugging
+window.forceMobileMode = () => DeviceCapabilities.forceMobileMode();
+window.clearForcedMobileMode = () => DeviceCapabilities.clearForcedMode();

@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Planet Portfolio - Prototype</title>
     <link rel="stylesheet" href="css/main.css">
+    <!-- Mobile CSS loaded conditionally by device detection -->
+    <link rel="stylesheet" href="css/mobile.css" id="mobile-styles" disabled>
 </head>
 <body>
     <div id="info">
@@ -65,6 +67,14 @@
             </button>
         </div>
 
+        <div class="menu-option">
+            <h3>Auto-Jump Assist</h3>
+            <p>Automatically jump over small obstacles while moving forward</p>
+            <button class="menu-button" id="autojump-toggle-btn">
+                <span id="autojump-status-text">On</span>
+            </button>
+        </div>
+
         <div class="menu-close-hint">Press ESC to close</div>
     </div>
 
@@ -119,6 +129,36 @@
 
     <!-- Fade overlay for intro animation -->
     <div id="intro-fade-overlay"></div>
+
+    <!-- Virtual Controls for Mobile (hidden on desktop) -->
+    <div class="virtual-controls" style="display: none;">
+        <!-- Virtual Joystick -->
+        <div class="virtual-joystick">
+            <div class="joystick-base">
+                <div class="joystick-stick"></div>
+            </div>
+        </div>
+
+        <!-- Virtual Buttons -->
+        <div class="virtual-buttons">
+            <button class="virtual-button" id="virtual-jump-btn" title="Jump">⬆</button>
+            <button class="virtual-button small" id="virtual-sprint-btn" title="Sprint">⚡</button>
+        </div>
+
+        <!-- Bird's Eye Toggle -->
+        <button class="virtual-birdeye-btn" id="virtual-birdeye-btn" title="Bird's Eye View">🦅</button>
+
+        <!-- Mobile Interaction Button (shown when near signs) -->
+        <button class="mobile-interaction-btn" id="mobile-interaction-btn">
+            Tap to Interact
+        </button>
+    </div>
+
+    <!-- Orientation Prompt (for portrait mode) -->
+    <div class="orientation-prompt" id="orientation-prompt">
+        <p>For the best experience, please rotate your device to landscape mode</p>
+        <div class="rotate-icon">📱 → 🔄</div>
+    </div>
 
     <script type="importmap">
     {

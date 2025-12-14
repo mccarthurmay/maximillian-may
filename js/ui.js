@@ -3,6 +3,8 @@
 // ===================================
 
 import { setTimeControlEnabled, setManualTimeValue, setDayNightAngle } from './lighting.js';
+import { DeviceCapabilities } from './device-detection.js';
+import { accessibilitySettings } from './config.js';
 
 // Input state
 export const keys = {
@@ -161,6 +163,15 @@ export function showIntroScreen() {
     setTimeout(() => {
         loadingScreen.style.display = 'none';
     }, 1000);
+
+    // Add touch handler for mobile
+    if (DeviceCapabilities.isMobile) {
+        introScreen.addEventListener('touchstart', (e) => {
+            if (introActive && !introAnimating) {
+                hideIntroScreen();
+            }
+        }, { once: true, passive: true });
+    }
 }
 
 // Hide intro screen

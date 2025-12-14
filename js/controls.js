@@ -9,6 +9,8 @@ import { physics, checkForwardCollision } from './physics.js';
 import { animationState, rotateCharacter, jumpAction, setCharacterRotation, getCharacterRotation } from './character.js';
 import { signLabels } from './world.js';
 import { openRadialMenu, closeRadialMenu, navigateMenu, executeSelectedItem, isRadialMenuOpen, updateProximityCheck } from './radial-menu.js';
+import { DeviceCapabilities } from './device-detection.js';
+import { MobileControls } from './mobile/mobile-controls.js';
 import {
     CAMERA_HEIGHT,
     CAMERA_DISTANCE_IDLE,
@@ -26,6 +28,8 @@ import {
     SPAWN_HEIGHT,
     BIRD_EYE_DISTANCE_DEFAULT,
     BIRD_EYE_TILT,
+    accessibilitySettings,
+    AUTO_JUMP_COOLDOWN,
     BIRD_EYE_MIN_ZOOM,
     BIRD_EYE_MAX_ZOOM,
     SPRINT_MULTIPLIER,
@@ -52,8 +56,32 @@ let savedPlanetRotation = new THREE.Quaternion();
 let savedCharacterRotation = 0;
 let savedCharacterPosition = new THREE.Vector3();
 
+// Mobile controls instance
+let mobileControls = null;
+let isMobileDevice = false; // Cached flag to avoid checking DeviceCapabilities every frame
+
 // Setup all input handlers
 export function setupControls(performanceManager) {
+    // Cache mobile device status once at setup (performance optimization)
+    isMobileDevice = DeviceCapabilities.isMobile;
+
+    // Initialize mobile controls if on mobile device
+    if (isMobileDevice) {
+        mobileControls = new MobileControls();
+        console.log('Mobile controls initialized in setupControls');
+
+        // Listen for mobile bird's eye toggle event
+        window.addEventListener('mobileBirdEyeToggle', (e) => {
+            toggleBirdEyeView();
+        });
+
+        // Listen for mobile interact event
+        window.addEventListener('mobileInteract', () => {
+            if (!introActive) {
+                openRadialMenu();
+            }
+        });
+    }
     // Mouse controls for bird's eye camera
     document.addEventListener('mousedown', (e) => {
         const escapeMenu = document.getElementById('escape-menu');
@@ -372,6 +400,11 @@ function toggleBirdEyeView() {
         // Hide character
         characterGroup.visible = false;
 
+        // Update mobile button state if on mobile
+        if (mobileControls) {
+            mobileControls.setBirdEyeState(true);
+        }
+
         document.getElementById('camera-mode-text').textContent = 'Bird\'s Eye View - Left Click & Drag to Rotate, F: Return to Player';
         console.log('Bird\'s eye view activated - state saved');
     } else {
@@ -386,6 +419,11 @@ function toggleBirdEyeView() {
 
         // Show character again
         characterGroup.visible = true;
+
+        // Update mobile button state if on mobile
+        if (mobileControls) {
+            mobileControls.setBirdEyeState(false);
+        }
 
         document.getElementById('camera-mode-text').textContent = 'Walk around the planet!';
         console.log('Returned to player-locked camera - state restored');
@@ -414,34 +452,60 @@ function resetToSpawn() {
 export function handleMovement(deltaTime) {
     if (introActive) return;
 
-    const isTurning = keys.a || keys.d;
-    isSprinting = keys.shift;
-
-    if (keys.a) {
-        rotateCharacter(TURN_SPEED * deltaTime);
+    // Get input from mobile or desktop controls
+    let movementInput;
+    if (mobileControls) {
+        movementInput = mobileControls.getMovementInput();
+    } else {
+        // Desktop keyboard input
+        movementInput = {
+            forward: keys.w,
+            backward: keys.s,
+            turnLeft: keys.a,
+            turnRight: keys.d,
+            turnAmount: (keys.a ? -1 : 0) + (keys.d ? 1 : 0),
+            forwardAmount: (keys.w ? 1 : 0) + (keys.s ? -1 : 0),
+            jump: keys.space,
+            sprint: keys.shift
+        };
     }
-    if (keys.d) {
-        rotateCharacter(-TURN_SPEED * deltaTime);
+
+    const isTurning = movementInput.turnLeft || movementInput.turnRight;
+    isSprinting = movementInput.sprint;
+
+    // Handle turning
+    if (movementInput.turnLeft) {
+        const turnSpeed = movementInput.turnAmount ?
+            TURN_SPEED * Math.abs(movementInput.turnAmount) : TURN_SPEED;
+        rotateCharacter(turnSpeed * deltaTime);
+    }
+    if (movementInput.turnRight) {
+        const turnSpeed = movementInput.turnAmount ?
+            TURN_SPEED * Math.abs(movementInput.turnAmount) : TURN_SPEED;
+        rotateCharacter(-turnSpeed * deltaTime);
     }
 
-    if (keys.w || keys.s || isTurning) {
+    // Handle walking animation
+    if (movementInput.forward || movementInput.backward || isTurning) {
         animationState.isWalking = true;
     } else {
         animationState.isWalking = false;
     }
 
-    // Apply sprint multipliers when shift is held
+    // Apply sprint multipliers
     const maxSpeed = isSprinting ? MAX_MOVE_SPEED * SPRINT_MULTIPLIER : MAX_MOVE_SPEED;
     const acceleration = isSprinting ? MOVE_ACCELERATION * SPRINT_ACCELERATION_MULTIPLIER : MOVE_ACCELERATION;
 
-    if (keys.w || keys.s) {
+    // Handle movement speed
+    if (movementInput.forward || movementInput.backward) {
         currentMoveSpeed = Math.min(currentMoveSpeed + acceleration * deltaTime, maxSpeed);
     } else {
         currentMoveSpeed = Math.max(currentMoveSpeed - MOVE_DECELERATION * deltaTime, 0);
     }
 
-    if (currentMoveSpeed > 0 && (keys.w || keys.s) && !detachedCamera) {
-        const direction = keys.w ? -1 : 1;
+    // Apply movement
+    if (currentMoveSpeed > 0 && (movementInput.forward || movementInput.backward) && !detachedCamera) {
+        const direction = movementInput.forward ? -1 : 1;
 
         const forwardWorld = new THREE.Vector3(
             Math.sin(getCharacterRotation()),
@@ -457,10 +521,43 @@ export function handleMovement(deltaTime) {
         const rotation = new THREE.Quaternion();
         rotation.setFromAxisAngle(rotationAxis, direction * currentMoveSpeed * deltaTime);
 
-        // Check for collision
-        const collision = checkForwardCollision(getCharacterRotation(), direction);
+        // Check for collision and auto-jump if possible
+        const collisionInfo = checkForwardCollision(getCharacterRotation(), direction);
 
-        if (!collision) {
+        // Auto-jump logic for accessibility (only on forward movement)
+        if (collisionInfo.hasCollision && collisionInfo.isJumpable && direction === -1) {
+            const now = performance.now();
+            const timeSinceLastJump = now - accessibilitySettings.lastAutoJumpTime;
+
+            // Trigger auto-jump if:
+            // 1. Feature is enabled
+            // 2. Player is grounded (can't jump in mid-air)
+            // 3. Not already jumping
+            // 4. Cooldown expired (prevent spam)
+            if (accessibilitySettings.autoJumpEnabled &&
+                physics.isGrounded &&
+                !physics.jumpCharging &&
+                !animationState.isJumping &&
+                timeSinceLastJump > AUTO_JUMP_COOLDOWN) {
+
+                // Trigger jump (same as manual jump)
+                physics.jumpCharging = true;
+                physics.jumpChargeTime = 0;
+                animationState.isJumping = true;
+
+                if (jumpAction) {
+                    jumpAction.reset();
+                    jumpAction.play();
+                }
+
+                accessibilitySettings.lastAutoJumpTime = now;
+
+                console.log(`Auto-jump triggered (obstacle height: ${collisionInfo.stepHeight.toFixed(3)})`);
+            }
+        }
+
+        // Allow movement if no collision OR auto-jump was triggered (isJumpable)
+        if (!collisionInfo.hasCollision || collisionInfo.isJumpable) {
             planetGroup.quaternion.multiplyQuaternions(rotation, planetGroup.quaternion);
         }
     }

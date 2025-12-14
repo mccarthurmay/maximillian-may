@@ -18,6 +18,7 @@ import { setupControls, handleMovement, updateCamera, detachedCamera, isSprintin
 import { updateProximityCheck } from './radial-menu.js';
 import { IntroAnimationManager } from './intro-animation.js';
 import { FIXED_TIMESTEP, CAMERA_HEIGHT, CAMERA_DISTANCE_IDLE, SPAWN_HEIGHT } from './config.js';
+import { DeviceCapabilities } from './device-detection.js';
 
 // Initialize systems
 export const profiler = new PerformanceProfiler();
@@ -31,9 +32,68 @@ const clock = new THREE.Clock();
 // Fixed timestep physics accumulator
 let physicsAccumulator = 0;
 
+// Setup orientation detection for mobile
+function setupOrientationDetection() {
+    const orientationPrompt = document.getElementById('orientation-prompt');
+    if (!orientationPrompt) return;
+
+    // Check orientation and show/hide prompt (only on mobile)
+    const checkOrientation = () => {
+        // Only show on mobile devices AND in portrait mode
+        if (DeviceCapabilities.isMobile && DeviceCapabilities.isPortrait) {
+            orientationPrompt.classList.add('visible');
+        } else {
+            orientationPrompt.classList.remove('visible');
+        }
+    };
+
+    // Check on load
+    checkOrientation();
+
+    // Listen for orientation changes
+    window.addEventListener('deviceorientationchanged', checkOrientation);
+}
+
 // Initialize the application
 async function init() {
     console.log('Initializing Max\'s World...');
+
+    // Initialize device detection
+    DeviceCapabilities.init();
+    DeviceCapabilities.checkForcedMode();
+
+    // Apply mobile-specific setup
+    if (DeviceCapabilities.isMobile) {
+        console.log('Mobile device detected - enabling mobile mode');
+        document.body.classList.add('mobile-mode');
+
+        // Enable mobile CSS
+        const mobileStyles = document.getElementById('mobile-styles');
+        if (mobileStyles) {
+            mobileStyles.disabled = false;
+        }
+
+        // Show virtual controls
+        const virtualControls = document.querySelector('.virtual-controls');
+        if (virtualControls) {
+            virtualControls.style.display = 'block';
+        }
+
+        // Update loading screen text for mobile
+        const enterPrompt = document.getElementById('enter-prompt');
+        if (enterPrompt) {
+            enterPrompt.textContent = 'Tap to begin';
+        }
+
+        // Setup orientation detection
+        setupOrientationDetection();
+    } else {
+        // Ensure orientation prompt is hidden on desktop
+        const orientationPrompt = document.getElementById('orientation-prompt');
+        if (orientationPrompt) {
+            orientationPrompt.style.display = 'none';
+        }
+    }
 
     // Setup initial camera position
     camera.position.set(0, SPAWN_HEIGHT + CAMERA_HEIGHT, -CAMERA_DISTANCE_IDLE);

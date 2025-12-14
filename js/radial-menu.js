@@ -6,11 +6,15 @@ import * as THREE from 'three';
 import { camera, characterGroup } from './scene.js';
 import { signLabels } from './world.js';
 import { detachedCamera } from './controls.js';
+import { DeviceCapabilities } from './device-detection.js';
 
 // Radial menu state
 let currentNearbySign = null;
 let radialMenuOpen = false;
 let selectedIndex = 0;
+
+// Cache mobile status (performance optimization to avoid checking every frame)
+let isMobileDevice = false;
 
 // Menu configurations for each sign type
 const signMenuConfig = {
@@ -29,6 +33,11 @@ const signMenuConfig = {
 
 // Check if player is near any interactive sign
 export function updateProximityCheck() {
+    // Initialize mobile device flag on first call (performance optimization)
+    if (isMobileDevice === false && DeviceCapabilities.isMobile !== undefined) {
+        isMobileDevice = DeviceCapabilities.isMobile;
+    }
+
     if (radialMenuOpen) return; // Don't check if menu is open
 
     // Use larger radius for bird's eye view to make interaction easier
@@ -70,17 +79,35 @@ export function updateProximityCheck() {
 
 // Show interaction prompt
 function showInteractionPrompt() {
-    const prompt = document.getElementById('interaction-prompt');
-    if (prompt) {
-        prompt.style.display = 'block';
+    if (isMobileDevice) {
+        // Show mobile interaction button
+        const mobileBtn = document.getElementById('mobile-interaction-btn');
+        if (mobileBtn) {
+            mobileBtn.classList.add('visible');
+        }
+    } else {
+        // Show desktop prompt
+        const prompt = document.getElementById('interaction-prompt');
+        if (prompt) {
+            prompt.style.display = 'block';
+        }
     }
 }
 
 // Hide interaction prompt
 function hideInteractionPrompt() {
-    const prompt = document.getElementById('interaction-prompt');
-    if (prompt) {
-        prompt.style.display = 'none';
+    if (isMobileDevice) {
+        // Hide mobile interaction button
+        const mobileBtn = document.getElementById('mobile-interaction-btn');
+        if (mobileBtn) {
+            mobileBtn.classList.remove('visible');
+        }
+    } else {
+        // Hide desktop prompt
+        const prompt = document.getElementById('interaction-prompt');
+        if (prompt) {
+            prompt.style.display = 'none';
+        }
     }
 }
 
@@ -146,7 +173,21 @@ export function openRadialMenu() {
             closeRadialMenu();
         });
 
-        // Hover handler
+        // Touch handler for mobile
+        menuItem.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            // Visual feedback
+            selectedIndex = index;
+            updateSelection();
+        }, { passive: false });
+
+        menuItem.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            executeMenuAction(item.action);
+            closeRadialMenu();
+        });
+
+        // Hover handler for desktop
         menuItem.addEventListener('mouseenter', () => {
             selectedIndex = index;
             updateSelection();

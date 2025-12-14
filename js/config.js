@@ -75,6 +75,16 @@ export const CHARACTER_HEIGHT = 0.075;
 export const SPAWN_HEIGHT = 13;
 export const FIXED_TIMESTEP = 1/60;
 
+// Auto-jump accessibility constants
+export const MAX_AUTO_JUMP_HEIGHT = 0.15; // Max obstacle height to auto-jump (units)
+export const AUTO_JUMP_COOLDOWN = 500; // Prevent rapid-fire jumps (ms)
+
+// Accessibility settings (persistent via localStorage)
+export const accessibilitySettings = {
+    autoJumpEnabled: true, // DEFAULT: ON for accessibility
+    lastAutoJumpTime: 0
+};
+
 // Day/night cycle
 export const DAY_NIGHT_SPEED = 0.025;
 
