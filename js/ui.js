@@ -245,6 +245,16 @@ export function hideIntroScreen() {
 export function completeIntroAnimation() {
     introActive = false;
     introAnimating = false;
+
+    // Hide intro screen if it's still visible
+    const introScreen = document.getElementById('intro-screen');
+    if (introScreen && introScreen.style.display !== 'none') {
+        introScreen.classList.add('fade-out');
+        setTimeout(() => {
+            introScreen.style.display = 'none';
+        }, 1000);
+    }
+
     console.log('Gameplay started');
 }
 
