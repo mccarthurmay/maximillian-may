@@ -221,7 +221,12 @@ export class IntroAnimationManager {
     update(deltaTime) {
         if (!this.isPlaying) return false;
 
-        this.mixer.update(deltaTime);
+        try {
+            this.mixer.update(deltaTime);
+        } catch (error) {
+            console.error('Error updating animation mixer:', error);
+            return false;
+        }
 
         // DEBUG: Frame counter and detailed logging
         const currentFrames = {
@@ -354,77 +359,123 @@ export class IntroAnimationManager {
     }
 
     complete() {
-        this.isPlaying = false;
-        console.log('Intro animation complete');
+        try {
+            this.isPlaying = false;
+            console.log('Intro animation complete');
 
-        // Remove the entire animation scene from the main scene
-        if (this.animScene) {
-            this.scene.remove(this.animScene);
-            console.log('Animation scene removed from main scene');
-        }
-
-        // Show static wreckage on the planet
-        if (this.stationaryShipMesh) {
-            this.stationaryShipMesh.visible = true;
-            console.log('Stationary ship wreckage now visible');
-        }
-
-        if (characterGroup) characterGroup.visible = true;
-
-        // Restore atmosphere visibility and scale
-        if (atmosphere) {
-            if (this.originalAtmosphereVisible !== undefined) {
-                atmosphere.visible = this.originalAtmosphereVisible;
+            // Remove the entire animation scene from the main scene
+            try {
+                if (this.animScene) {
+                    this.scene.remove(this.animScene);
+                    console.log('Animation scene removed from main scene');
+                }
+            } catch (error) {
+                console.error('Error removing animation scene:', error);
             }
-            if (this.originalAtmosphereScale) {
-                atmosphere.scale.copy(this.originalAtmosphereScale);
+
+            // Show static wreckage on the planet
+            try {
+                if (this.stationaryShipMesh) {
+                    this.stationaryShipMesh.visible = true;
+                    console.log('Stationary ship wreckage now visible');
+                }
+            } catch (error) {
+                console.error('Error showing stationary ship:', error);
             }
-            console.log('Atmosphere restored');
+
+            try {
+                if (characterGroup) characterGroup.visible = true;
+            } catch (error) {
+                console.error('Error showing character:', error);
+            }
+
+            // Restore atmosphere visibility and scale
+            try {
+                if (atmosphere) {
+                    if (this.originalAtmosphereVisible !== undefined) {
+                        atmosphere.visible = this.originalAtmosphereVisible;
+                    }
+                    if (this.originalAtmosphereScale) {
+                        atmosphere.scale.copy(this.originalAtmosphereScale);
+                    }
+                    console.log('Atmosphere restored');
+                }
+            } catch (error) {
+                console.error('Error restoring atmosphere:', error);
+            }
+
+            // Restore stars opacity (will be controlled by day/night cycle again)
+            try {
+                if (this.originalStarsOpacity !== undefined && starsMaterial) {
+                    starsMaterial.opacity = this.originalStarsOpacity;
+                }
+            } catch (error) {
+                console.error('Error restoring stars:', error);
+            }
+
+            // Sign labels will be shown/hidden by updateSignLabels() based on proximity
+            // (No need to manually restore them here, they'll update on next frame)
+
+            // Remove spaceship light
+            try {
+                if (this.spaceshipLight) {
+                    this.scene.remove(this.spaceshipLight);
+                    this.spaceshipLight = null;
+                }
+            } catch (error) {
+                console.error('Error removing spaceship light:', error);
+            }
+
+            // Restore light intensities
+            try {
+                if (this.originalAmbientIntensity !== undefined && ambientLight) {
+                    ambientLight.intensity = this.originalAmbientIntensity;
+                    console.log('Ambient light restored');
+                }
+
+                if (this.originalSunIntensity !== undefined && sunLight) {
+                    sunLight.intensity = this.originalSunIntensity;
+                    console.log('Sun light restored');
+                }
+            } catch (error) {
+                console.error('Error restoring light intensities:', error);
+            }
+
+            // Re-enable rendering optimizer if it was enabled before intro
+            try {
+                if (this.optimizerWasEnabled && this.renderingOptimizer) {
+                    this.renderingOptimizer.enabled = true;
+                    console.log('Rendering optimizer re-enabled');
+                }
+            } catch (error) {
+                console.error('Error re-enabling optimizer:', error);
+            }
+
+            // Restore quality settings to auto mode (defaulting to Ultra)
+            try {
+                if (this.performanceManager) {
+                    this.performanceManager.isAuto = true;
+                    this.performanceManager.applyTier(0); // Reset to Ultra
+                    console.log('Quality restored to Auto mode (defaulting to Ultra)');
+
+                    // Save preferences
+                    localStorage.setItem('autoQuality', 'true');
+                }
+            } catch (error) {
+                console.error('Error restoring performance settings:', error);
+            }
+
+            try {
+                this.gameplayCamera.position.set(0, SPAWN_HEIGHT + CAMERA_HEIGHT, -CAMERA_DISTANCE_IDLE);
+                this.gameplayCamera.lookAt(0, SPAWN_HEIGHT, 0);
+            } catch (error) {
+                console.error('Error resetting camera position:', error);
+            }
+
+            console.log('Intro animation cleanup completed');
+        } catch (error) {
+            console.error('Critical error in intro animation complete():', error);
         }
-
-        // Restore stars opacity (will be controlled by day/night cycle again)
-        if (this.originalStarsOpacity !== undefined && starsMaterial) {
-            starsMaterial.opacity = this.originalStarsOpacity;
-        }
-
-        // Sign labels will be shown/hidden by updateSignLabels() based on proximity
-        // (No need to manually restore them here, they'll update on next frame)
-
-        // Remove spaceship light
-        if (this.spaceshipLight) {
-            this.scene.remove(this.spaceshipLight);
-            this.spaceshipLight = null;
-        }
-
-        // Restore light intensities
-        if (this.originalAmbientIntensity !== undefined && ambientLight) {
-            ambientLight.intensity = this.originalAmbientIntensity;
-            console.log('Ambient light restored');
-        }
-
-        if (this.originalSunIntensity !== undefined && sunLight) {
-            sunLight.intensity = this.originalSunIntensity;
-            console.log('Sun light restored');
-        }
-
-        // Re-enable rendering optimizer if it was enabled before intro
-        if (this.optimizerWasEnabled && this.renderingOptimizer) {
-            this.renderingOptimizer.enabled = true;
-            console.log('Rendering optimizer re-enabled');
-        }
-
-        // Restore quality settings to auto mode (defaulting to Ultra)
-        if (this.performanceManager) {
-            this.performanceManager.isAuto = true;
-            this.performanceManager.applyTier(0); // Reset to Ultra
-            console.log('Quality restored to Auto mode (defaulting to Ultra)');
-
-            // Save preferences
-            localStorage.setItem('autoQuality', 'true');
-        }
-
-        this.gameplayCamera.position.set(0, SPAWN_HEIGHT + CAMERA_HEIGHT, -CAMERA_DISTANCE_IDLE);
-        this.gameplayCamera.lookAt(0, SPAWN_HEIGHT, 0);
     }
 
     skip() {

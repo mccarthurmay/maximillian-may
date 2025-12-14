@@ -165,9 +165,24 @@ function animate() {
 
     // === INTRO ANIMATION ===
     if (introAnimating && window.introAnimationManager) {
-        const animationComplete = window.introAnimationManager.update(deltaTime);
-        if (animationComplete) {
-            completeIntroAnimation();
+        try {
+            const animationComplete = window.introAnimationManager.update(deltaTime);
+            if (animationComplete) {
+                try {
+                    completeIntroAnimation();
+                    console.log('Intro animation completed successfully');
+                } catch (error) {
+                    console.error('Error completing intro animation:', error);
+                    // Force completion even if there's an error
+                    introActive = false;
+                    introAnimating = false;
+                }
+            }
+        } catch (error) {
+            console.error('Error in intro animation update:', error);
+            // Skip the intro animation if it's causing errors
+            introActive = false;
+            introAnimating = false;
         }
     }
 
@@ -199,48 +214,53 @@ function animate() {
 
     // Gameplay (only when intro is complete)
     if (!introActive && !introAnimating) {
-        // Handle jump charge-up delay
-        if (physics.jumpCharging) {
-            physics.jumpChargeTime += deltaTime;
-            const jumpChargeDelay = 0.3; // 300ms charge-up delay
+        try {
+            // Handle jump charge-up delay
+            if (physics.jumpCharging) {
+                physics.jumpChargeTime += deltaTime;
+                const jumpChargeDelay = 0.3; // 300ms charge-up delay
 
-            if (physics.jumpChargeTime >= jumpChargeDelay) {
-                // Execute the jump after charge-up
-                physics.velocity.y = physics.jumpForce;
-                physics.isGrounded = false;
-                physics.jumpCharging = false;
+                if (physics.jumpChargeTime >= jumpChargeDelay) {
+                    // Execute the jump after charge-up
+                    physics.velocity.y = physics.jumpForce;
+                    physics.isGrounded = false;
+                    physics.jumpCharging = false;
+                }
             }
+
+            // === PHYSICS ===
+            t = profiler.startMeasure('physics');
+            physicsAccumulator += deltaTime;
+            while (physicsAccumulator >= FIXED_TIMESTEP) {
+                updatePhysics(FIXED_TIMESTEP, introActive);
+                physicsAccumulator -= FIXED_TIMESTEP;
+            }
+            profiler.endMeasure('physics', t);
+
+            // Update coordinates display
+            updateCoordinatesDisplay(characterGroup.position);
+
+            // === MOVEMENT ===
+            t = profiler.startMeasure('movement');
+            handleMovement(deltaTime);
+            profiler.endMeasure('movement', t);
+
+            // === CAMERA ===
+            t = profiler.startMeasure('camera');
+            updateCamera(time);
+            profiler.endMeasure('camera', t);
+
+            // === SIGN LABELS ===
+            t = profiler.startMeasure('signLabels');
+            updateSignLabels(detachedCamera);
+            profiler.endMeasure('signLabels', t);
+
+            // === RADIAL MENU PROXIMITY ===
+            updateProximityCheck();
+        } catch (error) {
+            console.error('Error in gameplay loop:', error);
+            // Continue animating even if gameplay has an error
         }
-
-        // === PHYSICS ===
-        t = profiler.startMeasure('physics');
-        physicsAccumulator += deltaTime;
-        while (physicsAccumulator >= FIXED_TIMESTEP) {
-            updatePhysics(FIXED_TIMESTEP, introActive);
-            physicsAccumulator -= FIXED_TIMESTEP;
-        }
-        profiler.endMeasure('physics', t);
-
-        // Update coordinates display
-        updateCoordinatesDisplay(characterGroup.position);
-
-        // === MOVEMENT ===
-        t = profiler.startMeasure('movement');
-        handleMovement(deltaTime);
-        profiler.endMeasure('movement', t);
-
-        // === CAMERA ===
-        t = profiler.startMeasure('camera');
-        updateCamera(time);
-        profiler.endMeasure('camera', t);
-
-        // === SIGN LABELS ===
-        t = profiler.startMeasure('signLabels');
-        updateSignLabels(detachedCamera);
-        profiler.endMeasure('signLabels', t);
-
-        // === RADIAL MENU PROXIMITY ===
-        updateProximityCheck();
     }
 
     // === FRUSTUM CULLING ===
