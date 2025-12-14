@@ -171,47 +171,7 @@ body.mobile-mode {
     background: rgba(139, 195, 74, 1);
 }
 
-/* Orientation Prompt */
-.orientation-prompt {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.9);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    z-index: 9999;
-    color: white;
-    text-align: center;
-    padding: 20px;
-}
-
-.orientation-prompt.visible {
-    display: flex;
-}
-
-.orientation-prompt p {
-    font-size: 20px;
-    margin-bottom: 20px;
-    max-width: 300px;
-}
-
-.rotate-icon {
-    font-size: 48px;
-    animation: rotate-pulse 2s ease-in-out infinite;
-}
-
-@keyframes rotate-pulse {
-    0%, 100% {
-        transform: rotate(0deg) scale(1);
-    }
-    50% {
-        transform: rotate(90deg) scale(1.1);
-    }
-}
+/* Orientation prompt removed - users can use any orientation */
 
 /* Mobile-specific media queries */
 @media (max-width: 768px) and (pointer: coarse) {

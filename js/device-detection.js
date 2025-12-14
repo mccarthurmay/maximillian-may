@@ -29,44 +29,60 @@ export const DeviceCapabilities = {
 
     // Initialize computed values
     init() {
-        // Mobile if has touch AND (small screen OR mobile UA)
-        // This catches phones and small tablets but not desktop touchscreens
-        this.isMobile = this.hasTouch && (this.isMobileScreen || this.isMobileUA);
-        this.isDesktop = !this.isMobile;
+        try {
+            // Mobile if has touch AND (small screen OR mobile UA)
+            // This catches phones and small tablets but not desktop touchscreens
+            this.isMobile = this.hasTouch && (this.isMobileScreen || this.isMobileUA);
+            this.isDesktop = !this.isMobile;
 
-        // Low performance: mobile devices with older Android or other indicators
-        this.isLowPerformance = this.isMobile && /Android|webOS|BlackBerry/i.test(navigator.userAgent);
+            // Low performance: mobile devices with older Android or other indicators
+            this.isLowPerformance = this.isMobile && /Android|webOS|BlackBerry/i.test(navigator.userAgent);
 
-        // Add orientation change listener
-        window.addEventListener('orientationchange', () => {
-            this.isPortrait = window.innerHeight > window.innerWidth;
-            this.isLandscape = !this.isPortrait;
+            // Add orientation change listener with error handling
+            window.addEventListener('orientationchange', () => {
+                try {
+                    this.isPortrait = window.innerHeight > window.innerWidth;
+                    this.isLandscape = !this.isPortrait;
 
-            // Dispatch custom event for other modules to listen to
-            window.dispatchEvent(new CustomEvent('deviceorientationchanged', {
-                detail: {
-                    isPortrait: this.isPortrait,
-                    isLandscape: this.isLandscape
+                    // Dispatch custom event for other modules to listen to
+                    window.dispatchEvent(new CustomEvent('deviceorientationchanged', {
+                        detail: {
+                            isPortrait: this.isPortrait,
+                            isLandscape: this.isLandscape
+                        }
+                    }));
+                } catch (error) {
+                    console.error('Orientation change handler error:', error);
                 }
-            }));
-        });
+            });
 
-        // Also listen to resize (for testing and some edge cases)
-        window.addEventListener('resize', () => {
-            const wasPortrait = this.isPortrait;
-            this.isPortrait = window.innerHeight > window.innerWidth;
-            this.isLandscape = !this.isPortrait;
+            // Also listen to resize (for testing and some edge cases)
+            window.addEventListener('resize', () => {
+                try {
+                    const wasPortrait = this.isPortrait;
+                    this.isPortrait = window.innerHeight > window.innerWidth;
+                    this.isLandscape = !this.isPortrait;
 
-            // Only dispatch if orientation actually changed
-            if (wasPortrait !== this.isPortrait) {
-                window.dispatchEvent(new CustomEvent('deviceorientationchanged', {
-                    detail: {
-                        isPortrait: this.isPortrait,
-                        isLandscape: this.isLandscape
+                    // Only dispatch if orientation actually changed
+                    if (wasPortrait !== this.isPortrait) {
+                        window.dispatchEvent(new CustomEvent('deviceorientationchanged', {
+                            detail: {
+                                isPortrait: this.isPortrait,
+                                isLandscape: this.isLandscape
+                            }
+                        }));
                     }
-                }));
-            }
-        });
+                } catch (error) {
+                    console.error('Resize handler error:', error);
+                }
+            });
+        } catch (error) {
+            console.error('Device detection initialization error:', error);
+            // Set safe defaults
+            this.isMobile = false;
+            this.isDesktop = true;
+            this.isLowPerformance = false;
+        }
 
         console.log('Device Detection:', {
             hasTouch: this.hasTouch,

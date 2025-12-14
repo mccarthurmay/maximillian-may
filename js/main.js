@@ -32,35 +32,33 @@ const clock = new THREE.Clock();
 // Fixed timestep physics accumulator
 let physicsAccumulator = 0;
 
-// Setup orientation detection for mobile
-function setupOrientationDetection() {
-    const orientationPrompt = document.getElementById('orientation-prompt');
-    if (!orientationPrompt) return;
+// Global error handlers to prevent crashes
+window.addEventListener('error', (event) => {
+    console.error('Global error caught:', event.error);
+    // Prevent the error from crashing the page
+    event.preventDefault();
+});
 
-    // Check orientation and show/hide prompt (only on mobile)
-    const checkOrientation = () => {
-        // Only show on mobile devices AND in portrait mode
-        if (DeviceCapabilities.isMobile && DeviceCapabilities.isPortrait) {
-            orientationPrompt.classList.add('visible');
-        } else {
-            orientationPrompt.classList.remove('visible');
-        }
-    };
+window.addEventListener('unhandledrejection', (event) => {
+    console.error('Unhandled promise rejection:', event.reason);
+    // Prevent the error from crashing the page
+    event.preventDefault();
+});
 
-    // Check on load
-    checkOrientation();
-
-    // Listen for orientation changes
-    window.addEventListener('deviceorientationchanged', checkOrientation);
-}
+// Orientation detection removed - users can use any orientation
 
 // Initialize the application
 async function init() {
     console.log('Initializing Max\'s World...');
 
-    // Initialize device detection
-    DeviceCapabilities.init();
-    DeviceCapabilities.checkForcedMode();
+    try {
+        // Initialize device detection
+        DeviceCapabilities.init();
+        DeviceCapabilities.checkForcedMode();
+    } catch (error) {
+        console.error('Device detection error (non-fatal):', error);
+        // Continue initialization even if device detection fails
+    }
 
     // Apply mobile-specific setup
     if (DeviceCapabilities.isMobile) {
@@ -83,15 +81,6 @@ async function init() {
         const enterPrompt = document.getElementById('enter-prompt');
         if (enterPrompt) {
             enterPrompt.textContent = 'Tap to begin';
-        }
-
-        // Setup orientation detection
-        setupOrientationDetection();
-    } else {
-        // Ensure orientation prompt is hidden on desktop
-        const orientationPrompt = document.getElementById('orientation-prompt');
-        if (orientationPrompt) {
-            orientationPrompt.style.display = 'none';
         }
     }
 
@@ -165,10 +154,11 @@ async function init() {
 function animate() {
     requestAnimationFrame(animate);
 
-    // Clamp deltaTime to prevent huge physics jumps during lag
-    let deltaTime = clock.getDelta();
-    deltaTime = Math.min(deltaTime, 0.1); // Cap at 100ms (10 FPS minimum)
-    const time = clock.getElapsedTime();
+    try {
+        // Clamp deltaTime to prevent huge physics jumps during lag
+        let deltaTime = clock.getDelta();
+        deltaTime = Math.min(deltaTime, 0.1); // Cap at 100ms (10 FPS minimum)
+        const time = clock.getElapsedTime();
 
     // Update performance manager
     performanceManager.update(deltaTime);
@@ -266,6 +256,10 @@ function animate() {
 
     // Update profiler
     profiler.update(deltaTime);
+    } catch (error) {
+        console.error('Animation loop error:', error);
+        // Continue animating even if there's an error in one frame
+    }
 }
 
 // Start the application
