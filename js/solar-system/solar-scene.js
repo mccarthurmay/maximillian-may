@@ -158,6 +158,8 @@ function createPlanets() {
         // Special handling for portfolio planet - load 3D model
         if (planetConfig.id === 'portfolio') {
             createPortfolioPlanet(planetConfig, angle, index);
+        } else if (planetConfig.id === 'photography') {
+            createPhotographyPlanet(planetConfig, angle, index);
         } else {
             // Create standard sphere planet
             createStandardPlanet(planetConfig, angle, index);
@@ -280,6 +282,75 @@ function createPortfolioPlanet(planetConfig, angle, index) {
     );
 }
 
+// Create photography planet from 3D model
+function createPhotographyPlanet(planetConfig, angle, index) {
+    const loader = new GLTFLoader();
+    loader.load(
+        'assets/models/art-gallery-test.glb',
+        function(gltf) {
+            const planet = gltf.scene;
+            planet.name = planetConfig.id;
+            planet.userData = planetConfig;
+
+            // Scale to match planet size
+            const box = new THREE.Box3().setFromObject(planet);
+            const size = box.getSize(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const scale = (planetConfig.size * 2) / maxDim;
+            planet.scale.setScalar(scale);
+
+            // Center the model
+            const center = box.getCenter(new THREE.Vector3());
+            const centerOffset = {
+                x: -center.x * scale,
+                y: -center.y * scale,
+                z: -center.z * scale
+            };
+
+            planet.position.set(
+                Math.cos(angle) * planetConfig.orbitRadius + centerOffset.x,
+                centerOffset.y,
+                Math.sin(angle) * planetConfig.orbitRadius + centerOffset.z
+            );
+
+            // Enable shadows
+            planet.traverse((child) => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
+            });
+
+            scene.add(planet);
+            planetMeshes.push(planet);
+
+            // Add label for photography planet (async loaded)
+            import('./solar-interactions.js').then(module => {
+                module.addPlanetLabel(planet);
+            });
+
+            // Store planet data for animation (with center offset)
+            planetData.push({
+                mesh: planet,
+                config: planetConfig,
+                angle: angle,
+                originalScale: scale,
+                centerOffset: centerOffset
+            });
+
+            console.log('Photography planet loaded successfully with art gallery model');
+        },
+        function(progress) {
+            console.log('Loading photography planet:', (progress.loaded / progress.total * 100).toFixed(2) + '%');
+        },
+        function(error) {
+            console.error('Error loading photography planet:', error);
+            // Fallback to standard sphere
+            createStandardPlanet(planetConfig, angle, index);
+        }
+    );
+}
+
 // Create orbit ring for a planet
 function createOrbitRing(radius) {
     const curve = new THREE.EllipseCurve(
@@ -315,8 +386,8 @@ export function updatePlanetPositions(deltaTime) {
         const orbitX = Math.cos(data.angle) * data.config.orbitRadius;
         const orbitZ = Math.sin(data.angle) * data.config.orbitRadius;
 
-        // For portfolio planet (3D model), maintain the center offset
-        if (data.config.id === 'portfolio' && data.centerOffset) {
+        // For 3D model planets (portfolio, photography), maintain the center offset
+        if (data.centerOffset) {
             data.mesh.position.x = orbitX + data.centerOffset.x;
             data.mesh.position.y = data.centerOffset.y;
             data.mesh.position.z = orbitZ + data.centerOffset.z;

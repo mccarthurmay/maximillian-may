@@ -140,7 +140,7 @@ function onMouseClick(event) {
         // Build objects list (same as hover detection)
         const allObjects = [];
         planetMeshes.forEach(planet => {
-            if (planet.userData.id === 'portfolio') {
+            if (planet.userData.id === 'portfolio' || planet.userData.id === 'photography') {
                 planet.traverse(child => {
                     if (child.isMesh) {
                         allObjects.push(child);
@@ -239,7 +239,7 @@ function onTouchEnd(event) {
         // Build objects list (same as click detection)
         const allObjects = [];
         planetMeshes.forEach(planet => {
-            if (planet.userData.id === 'portfolio') {
+            if (planet.userData.id === 'portfolio' || planet.userData.id === 'photography') {
                 planet.traverse(child => {
                     if (child.isMesh) {
                         allObjects.push(child);
@@ -283,10 +283,10 @@ function onWheel(event) {
 function checkPlanetHover() {
     raycaster.setFromCamera(mouse, camera);
 
-    // For portfolio planet, we need to raycast against all children meshes
+    // For 3D model planets (portfolio, photography), we need to raycast against all children meshes
     const allObjects = [];
     planetMeshes.forEach(planet => {
-        if (planet.userData.id === 'portfolio') {
+        if (planet.userData.id === 'portfolio' || planet.userData.id === 'photography') {
             // Add all children meshes of the 3D model
             planet.traverse(child => {
                 if (child.isMesh) {
@@ -338,11 +338,9 @@ function checkPlanetHover() {
 function applyPlanetHover(planet, planetId) {
     const planetConfig = planetData.find(p => p.config.id === planetId);
 
-    if (planetId === 'portfolio') {
-        // For portfolio planet, scale based on original scale
-        if (planetConfig) {
-            planet.scale.setScalar(planetConfig.originalScale * 1.15);
-        }
+    if (planetConfig && planetConfig.originalScale) {
+        // For 3D model planets (portfolio, photography), scale based on original scale
+        planet.scale.setScalar(planetConfig.originalScale * 1.15);
     } else {
         // Standard sphere planets
         planet.scale.setScalar(1.15);
@@ -355,8 +353,8 @@ function clearPlanetHover(planetId) {
     const planetConfig = planetData.find(p => p.config.id === planetId);
 
     if (planet) {
-        if (planetId === 'portfolio' && planetConfig) {
-            // Restore original scale for portfolio planet
+        if (planetConfig && planetConfig.originalScale) {
+            // Restore original scale for 3D model planets (portfolio, photography)
             planet.scale.setScalar(planetConfig.originalScale);
         } else {
             // Standard sphere planets
@@ -378,7 +376,7 @@ function onPlanetClick(planet) {
     // Dim other planets
     planetMeshes.forEach(p => {
         if (p !== planet) {
-            if (p.userData.id === 'portfolio') {
+            if (p.userData.id === 'portfolio' || p.userData.id === 'photography') {
                 p.traverse(child => {
                     if (child.isMesh && child.material) {
                         child.material.opacity = 0.2;
@@ -405,9 +403,11 @@ export function resetToOverview() {
 
     // Reset all planet materials and scales
     planetMeshes.forEach(p => {
+        const planetConfig = planetData.find(pd => pd.config.id === p.userData.id);
+
         // Reset material
-        if (p.userData.id === 'portfolio') {
-            // Portfolio planet uses GLB materials, just reset opacity
+        if (p.userData.id === 'portfolio' || p.userData.id === 'photography') {
+            // 3D model planets use GLB materials, just reset opacity
             p.traverse(child => {
                 if (child.isMesh && child.material) {
                     child.material.opacity = 1.0;
@@ -416,8 +416,7 @@ export function resetToOverview() {
             });
 
             // Reset to original scale
-            const planetConfig = planetData.find(pd => pd.config.id === 'portfolio');
-            if (planetConfig) {
+            if (planetConfig && planetConfig.originalScale) {
                 p.scale.setScalar(planetConfig.originalScale);
             }
         } else {
