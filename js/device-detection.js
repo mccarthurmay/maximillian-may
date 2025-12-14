@@ -4,32 +4,36 @@
 // Multi-layered device capability detection for mobile/touch support
 
 export const DeviceCapabilities = {
-    // Primary detection: Touch capability
-    hasTouch: ('ontouchstart' in window) ||
-              (navigator.maxTouchPoints > 0) ||
-              (navigator.msMaxTouchPoints > 0),
-
-    // Screen size detection (secondary)
-    isMobileScreen: window.innerWidth <= 768,
-    isTabletScreen: window.innerWidth > 768 && window.innerWidth <= 1024,
-
-    // User agent detection (tertiary, less reliable but helpful as backup)
-    isMobileUA: /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent),
-
-    // Combined detection (computed)
+    // Properties (will be initialized in init())
+    hasTouch: false,
+    isMobileScreen: false,
+    isTabletScreen: false,
+    isMobileUA: false,
     isMobile: false,
     isDesktop: false,
-
-    // Performance hints based on device type
     isLowPerformance: false,
+    isPortrait: false,
+    isLandscape: false,
 
-    // Orientation
-    isPortrait: window.innerHeight > window.innerWidth,
-    isLandscape: window.innerWidth >= window.innerHeight,
-
-    // Initialize computed values
+    // Initialize all detection values
     init() {
         try {
+            // Primary detection: Touch capability
+            this.hasTouch = ('ontouchstart' in window) ||
+                          (navigator.maxTouchPoints > 0) ||
+                          (navigator.msMaxTouchPoints > 0);
+
+            // Screen size detection (secondary)
+            this.isMobileScreen = window.innerWidth <= 768;
+            this.isTabletScreen = window.innerWidth > 768 && window.innerWidth <= 1024;
+
+            // User agent detection (tertiary, less reliable but helpful as backup)
+            this.isMobileUA = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+            // Orientation
+            this.isPortrait = window.innerHeight > window.innerWidth;
+            this.isLandscape = window.innerWidth >= window.innerHeight;
+
             // Mobile if has touch AND (small screen OR mobile UA)
             // This catches phones and small tablets but not desktop touchscreens
             this.isMobile = this.hasTouch && (this.isMobileScreen || this.isMobileUA);
@@ -84,7 +88,7 @@ export const DeviceCapabilities = {
             this.isLowPerformance = false;
         }
 
-        console.log('Device Detection:', {
+        const detectionInfo = {
             hasTouch: this.hasTouch,
             isMobileScreen: this.isMobileScreen,
             isMobileUA: this.isMobileUA,
@@ -92,8 +96,34 @@ export const DeviceCapabilities = {
             isDesktop: this.isDesktop,
             isLowPerformance: this.isLowPerformance,
             isPortrait: this.isPortrait,
-            isLandscape: this.isLandscape
-        });
+            isLandscape: this.isLandscape,
+            screenWidth: window.innerWidth,
+            screenHeight: window.innerHeight,
+            userAgent: navigator.userAgent
+        };
+
+        console.log('Device Detection:', detectionInfo);
+
+        // On mobile, also create a visible debug element to help troubleshoot
+        if (this.isMobile) {
+            const debugDiv = document.createElement('div');
+            debugDiv.id = 'mobile-debug-info';
+            debugDiv.style.cssText = 'position:fixed;top:10px;left:10px;background:rgba(0,0,0,0.8);color:#0f0;padding:10px;font-size:10px;z-index:9999;max-width:300px;pointer-events:none;';
+            debugDiv.innerHTML = `
+                <strong>Mobile Mode Enabled</strong><br>
+                Touch: ${this.hasTouch}<br>
+                Screen: ${window.innerWidth}x${window.innerHeight}<br>
+                UA: ${this.isMobileUA ? 'Mobile' : 'Desktop'}
+            `;
+            document.body.appendChild(debugDiv);
+
+            // Remove debug info after 5 seconds
+            setTimeout(() => {
+                debugDiv.style.opacity = '0';
+                debugDiv.style.transition = 'opacity 1s';
+                setTimeout(() => debugDiv.remove(), 1000);
+            }, 5000);
+        }
 
         return this;
     },
