@@ -172,7 +172,36 @@ export class PerformanceManager {
 
         console.log(`Performance: Switching from ${this.tiers[oldTier].name} to ${tier.name} (FPS: ${this.averageFPS.toFixed(1)})`);
 
-        // Apply tier settings
+        // Defer expensive operations on mobile to prevent memory spike
+        if (DeviceCapabilities.isMobile && Math.abs(tierIndex - oldTier) > 1) {
+            console.log('Mobile quality change - deferring expensive operations');
+
+            // Apply lightweight changes immediately
+            if (this.renderingOptimizer) {
+                this.renderingOptimizer.setQualityTier(tierIndex);
+            }
+            if (this.shadowOptimizer) {
+                this.shadowOptimizer.setQualityTier(tierIndex);
+            }
+            localStorage.setItem('qualityTier', tierIndex);
+
+            // Defer heavy operations to next frame
+            requestAnimationFrame(() => {
+                this.adjustMoonLight(tier.moonEnabled);
+                this.adjustCloudCount(tier.cloudCount);
+                requestAnimationFrame(() => {
+                    this.adjustShadowResolution(tier.shadowRes, tier.moonShadowRes);
+                    this.updateUI();
+                    if (oldTier !== tierIndex) {
+                        this.showNotification(`Quality: ${tier.name}`);
+                    }
+                });
+            });
+
+            return;
+        }
+
+        // Original synchronous path for desktop or small tier changes
         this.adjustCloudCount(tier.cloudCount);
         this.adjustShadowResolution(tier.shadowRes, tier.moonShadowRes);
         this.adjustMoonLight(tier.moonEnabled);
@@ -203,12 +232,28 @@ export class PerformanceManager {
         const currentCount = clouds.length;
 
         if (targetCount < currentCount) {
-            // Remove excess clouds
+            // Remove excess clouds WITH PROPER DISPOSAL
             const toRemove = currentCount - targetCount;
             for (let i = 0; i < toRemove; i++) {
                 const cloud = clouds.pop();
+
+                // Dispose geometries and materials to prevent memory leaks
+                cloud.traverse((child) => {
+                    if (child.geometry) {
+                        child.geometry.dispose();
+                    }
+                    if (child.material) {
+                        if (Array.isArray(child.material)) {
+                            child.material.forEach(mat => mat.dispose());
+                        } else {
+                            child.material.dispose();
+                        }
+                    }
+                });
+
                 planetGroup.remove(cloud);
             }
+            console.log(`Removed ${toRemove} clouds (with disposal)`);
         } else if (targetCount > currentCount) {
             // Add more clouds (simplified cloud creation)
             const toAdd = targetCount - currentCount;

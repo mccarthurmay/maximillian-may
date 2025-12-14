@@ -4,6 +4,7 @@ import { characterGroup, planetGroup } from './scene.js';
 import { atmosphereMaterial, starsMaterial, atmosphere } from './environment.js';
 import { getSunDirection, sun, sunGlow, sunGlow2, moon, moonGlow, ambientLight, sunLight } from './lighting.js';
 import { signLabels } from './world.js';
+import { DeviceCapabilities } from './device-detection.js';
 
 export class IntroAnimationManager {
     constructor(camera, scene, spaceshipMesh, explosionMesh, introCameraMesh, mixer, actions, renderingOptimizer, stationaryShipMesh, animScene, performanceManager) {
@@ -366,8 +367,26 @@ export class IntroAnimationManager {
             // Remove the entire animation scene from the main scene
             try {
                 if (this.animScene) {
+                    // Dispose all resources in animation scene before removing
+                    this.animScene.traverse((object) => {
+                        if (object.geometry) {
+                            object.geometry.dispose();
+                        }
+                        if (object.material) {
+                            if (Array.isArray(object.material)) {
+                                object.material.forEach(mat => {
+                                    if (mat.map) mat.map.dispose();
+                                    mat.dispose();
+                                });
+                            } else {
+                                if (object.material.map) object.material.map.dispose();
+                                object.material.dispose();
+                            }
+                        }
+                    });
+
                     this.scene.remove(this.animScene);
-                    console.log('Animation scene removed from main scene');
+                    console.log('Animation scene removed and disposed');
                 }
             } catch (error) {
                 console.error('Error removing animation scene:', error);
@@ -451,12 +470,23 @@ export class IntroAnimationManager {
                 console.error('Error re-enabling optimizer:', error);
             }
 
-            // Restore quality settings to auto mode (defaulting to Ultra)
+            // Restore quality settings to auto mode (with mobile-aware tier selection)
             try {
                 if (this.performanceManager) {
+                    // Determine appropriate quality tier based on device
+                    let targetTier;
+                    if (DeviceCapabilities.isMobile) {
+                        // Mobile: Use Medium or Low quality to prevent memory crash
+                        targetTier = DeviceCapabilities.isLowPerformance ? 3 : 2;
+                        console.log(`Mobile device detected - restoring to ${this.performanceManager.tiers[targetTier].name} quality`);
+                    } else {
+                        // Desktop: Restore to saved tier or Ultra
+                        targetTier = this.savedTier !== undefined ? this.savedTier : 0;
+                        console.log(`Desktop detected - restoring to ${this.performanceManager.tiers[targetTier].name} quality`);
+                    }
+
                     this.performanceManager.isAuto = true;
-                    this.performanceManager.applyTier(0); // Reset to Ultra
-                    console.log('Quality restored to Auto mode (defaulting to Ultra)');
+                    this.performanceManager.applyTier(targetTier);
 
                     // Save preferences
                     localStorage.setItem('autoQuality', 'true');

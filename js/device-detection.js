@@ -104,27 +104,6 @@ export const DeviceCapabilities = {
 
         console.log('Device Detection:', detectionInfo);
 
-        // On mobile, also create a visible debug element to help troubleshoot
-        if (this.isMobile) {
-            const debugDiv = document.createElement('div');
-            debugDiv.id = 'mobile-debug-info';
-            debugDiv.style.cssText = 'position:fixed;top:10px;left:10px;background:rgba(0,0,0,0.8);color:#0f0;padding:10px;font-size:10px;z-index:9999;max-width:300px;pointer-events:none;';
-            debugDiv.innerHTML = `
-                <strong>Mobile Mode Enabled</strong><br>
-                Touch: ${this.hasTouch}<br>
-                Screen: ${window.innerWidth}x${window.innerHeight}<br>
-                UA: ${this.isMobileUA ? 'Mobile' : 'Desktop'}
-            `;
-            document.body.appendChild(debugDiv);
-
-            // Remove debug info after 5 seconds
-            setTimeout(() => {
-                debugDiv.style.opacity = '0';
-                debugDiv.style.transition = 'opacity 1s';
-                setTimeout(() => debugDiv.remove(), 1000);
-            }, 5000);
-        }
-
         return this;
     },
 

@@ -12,12 +12,10 @@ export class TouchButtons {
         // Button elements
         this.jumpBtn = document.getElementById('virtual-jump-btn');
         this.sprintBtn = document.getElementById('virtual-sprint-btn');
-        this.birdeyeBtn = document.getElementById('virtual-birdeye-btn');
 
         // Button states
         this.jumpPressed = false;
         this.sprintToggled = false;
-        this.birdeyeActive = false;
 
         this.setupEventListeners();
     }
@@ -63,21 +61,6 @@ export class TouchButtons {
             this.sprintBtn.addEventListener('click', (e) => {
                 e.preventDefault();
                 this.toggleSprint();
-            });
-        }
-
-        // Bird's eye view toggle button
-        if (this.birdeyeBtn) {
-            // Touch events
-            this.birdeyeBtn.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                this.toggleBirdEye();
-            }, { passive: false });
-
-            // Mouse events for testing
-            this.birdeyeBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                this.toggleBirdEye();
             });
         }
     }
@@ -134,42 +117,6 @@ export class TouchButtons {
         this.triggerHaptic('light');
 
         console.log(`Sprint ${this.sprintToggled ? 'enabled' : 'disabled'}`);
-    }
-
-    toggleBirdEye() {
-        // Guard against null button element
-        if (!this.birdeyeBtn) return;
-
-        this.birdeyeActive = !this.birdeyeActive;
-
-        if (this.birdeyeActive) {
-            this.birdeyeBtn.classList.add('active');
-        } else {
-            this.birdeyeBtn.classList.remove('active');
-        }
-
-        // Haptic feedback
-        this.triggerHaptic('heavy');
-
-        // Dispatch custom event for controls to handle
-        window.dispatchEvent(new CustomEvent('mobileBirdEyeToggle', {
-            detail: { active: this.birdeyeActive }
-        }));
-
-        console.log(`Bird's eye view ${this.birdeyeActive ? 'activated' : 'deactivated'}`);
-    }
-
-    // Update bird's eye button state (called from controls when toggled by other means)
-    setBirdEyeState(active) {
-        // Guard against null button element
-        if (!this.birdeyeBtn) return;
-
-        this.birdeyeActive = active;
-        if (active) {
-            this.birdeyeBtn.classList.add('active');
-        } else {
-            this.birdeyeBtn.classList.remove('active');
-        }
     }
 
     triggerHaptic(pattern = 'light') {

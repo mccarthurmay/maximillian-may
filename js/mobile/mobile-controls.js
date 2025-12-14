@@ -23,7 +23,6 @@ export class MobileControls {
             };
             this.touchButtons = {
                 getInput: () => ({ jump: false, sprint: false }),
-                setBirdEyeState: () => {},
                 reset: () => {}
             };
             this.enabled = false;
@@ -44,7 +43,6 @@ export class MobileControls {
                 };
                 this.touchButtons = {
                     getInput: () => ({ jump: false, sprint: false }),
-                    setBirdEyeState: () => {},
                     reset: () => {}
                 };
                 this.enabled = false;
@@ -129,11 +127,6 @@ export class MobileControls {
         if (this.mobileInteractionBtn) {
             this.mobileInteractionBtn.classList.remove('visible');
         }
-    }
-
-    // Update bird's eye button state
-    setBirdEyeState(active) {
-        this.touchButtons.setBirdEyeState(active);
     }
 
     // Reset all controls (useful when opening menus, etc.)

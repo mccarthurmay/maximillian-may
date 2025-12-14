@@ -70,11 +70,6 @@ export function setupControls(performanceManager) {
         mobileControls = new MobileControls();
         console.log('Mobile controls initialized in setupControls');
 
-        // Listen for mobile bird's eye toggle event
-        window.addEventListener('mobileBirdEyeToggle', (e) => {
-            toggleBirdEyeView();
-        });
-
         // Listen for mobile interact event
         window.addEventListener('mobileInteract', () => {
             if (!introActive) {
@@ -375,11 +370,6 @@ function toggleBirdEyeView() {
         // Hide character
         characterGroup.visible = false;
 
-        // Update mobile button state if on mobile
-        if (mobileControls) {
-            mobileControls.setBirdEyeState(true);
-        }
-
         document.getElementById('camera-mode-text').textContent = 'Bird\'s Eye View - Left Click & Drag to Rotate, F: Return to Player';
         console.log('Bird\'s eye view activated - state saved');
     } else {
@@ -394,11 +384,6 @@ function toggleBirdEyeView() {
 
         // Show character again
         characterGroup.visible = true;
-
-        // Update mobile button state if on mobile
-        if (mobileControls) {
-            mobileControls.setBirdEyeState(false);
-        }
 
         document.getElementById('camera-mode-text').textContent = 'Walk around the planet!';
         console.log('Returned to player-locked camera - state restored');
