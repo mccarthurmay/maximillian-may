@@ -8,16 +8,54 @@ import { TouchButtons } from './touch-buttons.js';
 
 export class MobileControls {
     constructor() {
-        // Initialize virtual controls
+        // Initialize virtual controls with error handling
         const joystickContainer = document.querySelector('.virtual-joystick');
-        this.joystick = new VirtualJoystick(joystickContainer);
-        this.touchButtons = new TouchButtons();
+
+        if (!joystickContainer) {
+            console.error('MobileControls: Virtual joystick container not found');
+            // Create fallback input that returns neutral values
+            this.joystick = {
+                getInput: () => ({ forward: 0, turn: 0, active: false }),
+                isMovingForward: () => false,
+                isMovingBackward: () => false,
+                isTurningLeft: () => false,
+                isTurningRight: () => false
+            };
+            this.touchButtons = {
+                getInput: () => ({ jump: false, sprint: false }),
+                setBirdEyeState: () => {},
+                reset: () => {}
+            };
+            this.enabled = false;
+        } else {
+            try {
+                this.joystick = new VirtualJoystick(joystickContainer);
+                this.touchButtons = new TouchButtons();
+                this.enabled = true;
+            } catch (error) {
+                console.error('MobileControls initialization failed:', error);
+                // Same fallback as above
+                this.joystick = {
+                    getInput: () => ({ forward: 0, turn: 0, active: false }),
+                    isMovingForward: () => false,
+                    isMovingBackward: () => false,
+                    isTurningLeft: () => false,
+                    isTurningRight: () => false
+                };
+                this.touchButtons = {
+                    getInput: () => ({ jump: false, sprint: false }),
+                    setBirdEyeState: () => {},
+                    reset: () => {}
+                };
+                this.enabled = false;
+            }
+        }
 
         // Mobile interaction button
         this.mobileInteractionBtn = document.getElementById('mobile-interaction-btn');
         this.setupInteractionButton();
 
-        console.log('Mobile controls initialized');
+        console.log(`Mobile controls initialized (${this.enabled ? 'enabled' : 'fallback mode'})`);
     }
 
     setupInteractionButton() {

@@ -83,6 +83,9 @@ export class TouchButtons {
     }
 
     onJumpStart() {
+        // Guard against null button element
+        if (!this.jumpBtn) return;
+
         // Only allow jump if grounded and not already charging (same logic as desktop Space key)
         if (!introActive && physics.isGrounded && !physics.jumpCharging) {
             this.jumpPressed = true;
@@ -108,11 +111,17 @@ export class TouchButtons {
     }
 
     onJumpEnd() {
+        // Guard against null button element
+        if (!this.jumpBtn) return;
+
         this.jumpPressed = false;
         this.jumpBtn.classList.remove('active');
     }
 
     toggleSprint() {
+        // Guard against null button element
+        if (!this.sprintBtn) return;
+
         this.sprintToggled = !this.sprintToggled;
 
         if (this.sprintToggled) {
@@ -128,6 +137,9 @@ export class TouchButtons {
     }
 
     toggleBirdEye() {
+        // Guard against null button element
+        if (!this.birdeyeBtn) return;
+
         this.birdeyeActive = !this.birdeyeActive;
 
         if (this.birdeyeActive) {
@@ -149,6 +161,9 @@ export class TouchButtons {
 
     // Update bird's eye button state (called from controls when toggled by other means)
     setBirdEyeState(active) {
+        // Guard against null button element
+        if (!this.birdeyeBtn) return;
+
         this.birdeyeActive = active;
         if (active) {
             this.birdeyeBtn.classList.add('active');
@@ -189,6 +204,9 @@ export class TouchButtons {
 
     // Reset all button states (useful for disabling controls)
     reset() {
+        // Guard against null button element
+        if (!this.jumpBtn) return;
+
         this.jumpPressed = false;
         this.jumpBtn.classList.remove('active');
     }

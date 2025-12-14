@@ -2,7 +2,7 @@
 // UI (Loading screens, menus, controls, Spotify)
 // ===================================
 
-import { setTimeControlEnabled, setManualTimeValue, setDayNightAngle } from './lighting.js';
+import { setCycleSpeedMultiplier } from './lighting.js';
 import { DeviceCapabilities } from './device-detection.js';
 import { accessibilitySettings } from './config.js';
 
@@ -47,46 +47,53 @@ export function setupSpotifyPlayer() {
     };
 }
 
-// Time slider handlers
+// Cycle speed slider control
 export function setupTimeControls() {
-    const timeSlider = document.getElementById('time-slider');
-    let manualTimeValue = 50;
+    const speedSlider = document.getElementById('cycle-speed-slider');
+    const speedLabel = document.getElementById('cycle-speed-label');
 
-    timeSlider.addEventListener('input', (e) => {
-        manualTimeValue = parseInt(e.target.value);
-        setTimeControlEnabled(true);
-        setManualTimeValue(manualTimeValue);
-        // Convert 0-100 to radians (0-2π for full cycle)
-        const dayNightAngle = (manualTimeValue / 100) * Math.PI * 2;
-        setDayNightAngle(dayNightAngle);
-        updateTimeButtonText();
-    });
-
-    // Time auto/manual toggle
-    document.getElementById('time-auto-btn').addEventListener('click', () => {
-        const currentEnabled = document.getElementById('time-mode-text').textContent === 'Manual';
-        setTimeControlEnabled(!currentEnabled);
-        updateTimeButtonText();
-        if (!currentEnabled) {
-            // Set slider to current angle
-            const currentAngle = 0; // Would need to import this
-            manualTimeValue = Math.round((currentAngle / (Math.PI * 2)) * 100);
-            timeSlider.value = manualTimeValue;
-        }
-    });
-}
-
-function updateTimeButtonText() {
-    const btnText = document.getElementById('time-mode-text');
-    const isManual = btnText.textContent === 'Manual';
-
-    if (!isManual) {
-        btnText.textContent = 'Manual';
-        btnText.parentElement.style.background = 'rgba(139, 195, 74, 0.6)';
-    } else {
-        btnText.textContent = 'Auto Cycle';
-        btnText.parentElement.style.background = 'rgba(139, 195, 74, 0.8)';
+    if (!speedSlider || !speedLabel) {
+        console.warn('Cycle speed controls not found');
+        return;
     }
+
+    // Convert slider value to cycle speed multiplier
+    // Slider range: -10 to 20
+    // Speed range: 0.1x to 100x
+    // Mapping: exponential scale for better control
+    function sliderToSpeed(value) {
+        if (value <= 0) {
+            // -10 to 0 maps to 0.1x to 1x (linear)
+            return 0.1 + (value + 10) * 0.09; // 0.1 + (0 to 10) * 0.09 = 0.1 to 1.0
+        } else {
+            // 1 to 20 maps to 1x to 100x (exponential)
+            return Math.pow(10, value / 10); // 10^(0 to 2) = 1 to 100
+        }
+    }
+
+    // Format speed for display
+    function formatSpeed(speed) {
+        if (speed < 1) {
+            return speed.toFixed(1) + 'x';
+        } else if (speed < 10) {
+            return speed.toFixed(1) + 'x';
+        } else {
+            return Math.round(speed) + 'x';
+        }
+    }
+
+    // Update cycle speed when slider changes
+    speedSlider.addEventListener('input', (e) => {
+        const sliderValue = parseFloat(e.target.value);
+        const speed = sliderToSpeed(sliderValue);
+
+        setCycleSpeedMultiplier(speed);
+        speedLabel.textContent = formatSpeed(speed);
+    });
+
+    // Set initial state (1x speed, slider at 0)
+    speedLabel.textContent = '1x';
+    setCycleSpeedMultiplier(1.0);
 }
 
 // Escape menu handlers
@@ -103,6 +110,37 @@ export function setupEscapeMenu(performanceManager, profiler) {
 
     // Initialize profiler button text
     updateProfilerButtonText(profiler);
+
+    // Auto-jump toggle
+    const autoJumpBtn = document.getElementById('autojump-toggle-btn');
+    const autoJumpText = document.getElementById('autojump-status-text');
+
+    // Load saved setting from localStorage
+    const savedAutoJump = localStorage.getItem('autoJumpEnabled');
+    if (savedAutoJump !== null) {
+        accessibilitySettings.autoJumpEnabled = savedAutoJump === 'true';
+    }
+
+    // Update button text based on current state
+    function updateAutoJumpButtonText() {
+        if (accessibilitySettings.autoJumpEnabled) {
+            autoJumpText.textContent = 'On';
+            autoJumpBtn.style.background = 'rgba(139, 195, 74, 0.8)';
+        } else {
+            autoJumpText.textContent = 'Off';
+            autoJumpBtn.style.background = '';
+        }
+    }
+
+    updateAutoJumpButtonText();
+
+    // Toggle handler
+    autoJumpBtn.addEventListener('click', () => {
+        accessibilitySettings.autoJumpEnabled = !accessibilitySettings.autoJumpEnabled;
+        localStorage.setItem('autoJumpEnabled', accessibilitySettings.autoJumpEnabled.toString());
+        updateAutoJumpButtonText();
+        console.log(`Auto-jump ${accessibilitySettings.autoJumpEnabled ? 'enabled' : 'disabled'}`);
+    });
 
     // Close menu when clicking overlay
     document.getElementById('menu-overlay').addEventListener('click', () => {

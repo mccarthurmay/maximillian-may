@@ -6,8 +6,17 @@
 export class VirtualJoystick {
     constructor(containerElement) {
         this.container = containerElement;
-        this.base = containerElement.querySelector('.joystick-base');
-        this.stick = containerElement.querySelector('.joystick-stick');
+        this.base = containerElement?.querySelector('.joystick-base');
+        this.stick = containerElement?.querySelector('.joystick-stick');
+
+        // Validate elements exist
+        if (!this.base || !this.stick) {
+            console.error('VirtualJoystick: Required elements not found');
+            this.enabled = false;
+            return;
+        }
+
+        this.enabled = true;
 
         // Joystick state
         this.active = false;
@@ -15,6 +24,10 @@ export class VirtualJoystick {
         this.centerY = 0;
         this.currentX = 0;
         this.currentY = 0;
+
+        // Cached center position (performance optimization)
+        this.cachedCenterX = 0;
+        this.cachedCenterY = 0;
 
         // Output values (normalized -1 to 1)
         this.forward = 0;  // Positive = forward, Negative = backward
@@ -27,20 +40,48 @@ export class VirtualJoystick {
         // Touch tracking
         this.touchId = null;
 
+        // Store bound functions for cleanup (memory leak fix)
+        this.boundMouseMove = this.onMouseMove.bind(this);
+        this.boundMouseUp = this.onMouseUp.bind(this);
+
+        // Cache bounding rect position
+        this.updateCachedPosition();
+
+        // Update cached position on resize
+        window.addEventListener('resize', () => this.updateCachedPosition());
+
         this.setupEventListeners();
     }
 
+    updateCachedPosition() {
+        if (!this.enabled || !this.base) return;
+
+        const rect = this.base.getBoundingClientRect();
+        this.cachedCenterX = rect.left + rect.width / 2;
+        this.cachedCenterY = rect.top + rect.height / 2;
+    }
+
     setupEventListeners() {
+        if (!this.enabled) return;
+
         // Touch events
         this.container.addEventListener('touchstart', this.onTouchStart.bind(this), { passive: false });
         this.container.addEventListener('touchmove', this.onTouchMove.bind(this), { passive: false });
         this.container.addEventListener('touchend', this.onTouchEnd.bind(this));
         this.container.addEventListener('touchcancel', this.onTouchEnd.bind(this));
 
-        // Mouse events for testing on desktop
+        // Mouse events for testing on desktop (use bound functions for cleanup)
         this.container.addEventListener('mousedown', this.onMouseDown.bind(this));
-        document.addEventListener('mousemove', this.onMouseMove.bind(this));
-        document.addEventListener('mouseup', this.onMouseUp.bind(this));
+        document.addEventListener('mousemove', this.boundMouseMove);
+        document.addEventListener('mouseup', this.boundMouseUp);
+    }
+
+    // Cleanup method to remove event listeners (memory leak fix)
+    destroy() {
+        if (!this.enabled) return;
+
+        document.removeEventListener('mousemove', this.boundMouseMove);
+        document.removeEventListener('mouseup', this.boundMouseUp);
     }
 
     onTouchStart(event) {
@@ -98,19 +139,20 @@ export class VirtualJoystick {
     }
 
     startJoystick(x, y) {
+        if (!this.enabled || !this.stick) return;
+
         this.active = true;
         this.stick.classList.add('active');
 
-        // Get center position of joystick base
-        const rect = this.base.getBoundingClientRect();
-        this.centerX = rect.left + rect.width / 2;
-        this.centerY = rect.top + rect.height / 2;
+        // Use cached values instead of recalculating (performance optimization)
+        this.centerX = this.cachedCenterX;
+        this.centerY = this.cachedCenterY;
 
         this.moveJoystick(x, y);
     }
 
     moveJoystick(x, y) {
-        if (!this.active) return;
+        if (!this.enabled || !this.active || !this.stick) return;
 
         // Calculate offset from center
         let deltaX = x - this.centerX;
@@ -152,6 +194,8 @@ export class VirtualJoystick {
     }
 
     endJoystick() {
+        if (!this.enabled || !this.stick) return;
+
         this.active = false;
         this.stick.classList.remove('active');
 

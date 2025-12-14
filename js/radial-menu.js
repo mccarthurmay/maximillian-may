@@ -28,6 +28,11 @@ const signMenuConfig = {
         { label: 'Instagram', action: 'open-instagram' },
         { label: 'LinkedIn', action: 'open-linkedin' },
         { label: 'GitHub', action: 'open-github' }
+    ],
+    'signlinks2': [
+        { label: 'Instagram', action: 'open-instagram' },
+        { label: 'LinkedIn', action: 'open-linkedin' },
+        { label: 'GitHub', action: 'open-github' }
     ]
 };
 
@@ -40,8 +45,10 @@ export function updateProximityCheck() {
 
     if (radialMenuOpen) return; // Don't check if menu is open
 
-    // Use larger radius for bird's eye view to make interaction easier
-    const proximityRadius = detachedCamera ? 5.0 : 0.3;
+    // Use larger radius for interactive signs, even larger for bird's eye view
+    const normalRadius = 0.8; // Increased from 0.3 for interactive signs
+    const birdEyeRadius = 5.0;
+    const proximityRadius = detachedCamera ? birdEyeRadius : normalRadius;
     let nearestSign = null;
     let minDistance = proximityRadius;
 

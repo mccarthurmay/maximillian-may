@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { planetGroup } from './scene.js';
-import { SUN_DISTANCE, SUN_RADIUS, MOON_DISTANCE, MOON_RADIUS, DAY_NIGHT_SPEED } from './config.js';
+import { SUN_DISTANCE, SUN_RADIUS, MOON_DISTANCE, MOON_RADIUS, DAY_NIGHT_SPEED, ORBIT_INCLINATION_SPEED, ORBIT_NODE_SPEED } from './config.js';
 import { shadowOptimizer } from './main.js';
 
 // Ambient light
@@ -127,8 +127,11 @@ moonDirectionalLight.shadow.radius = 3;
 
 // Day/night cycle state
 export let dayNightAngle = 0;
+export let orbitInclinationAngle = 0; // Changes orbit inclination from 0° to 90° (latitude coverage)
+export let orbitNodeAngle = 0; // Rotates the orbital plane around planet (longitude coverage)
 export let timeControlEnabled = false;
 export let manualTimeValue = 50;
+export let cycleSpeedMultiplier = 1.0; // Speed multiplier for testing orbital coverage
 
 export function setTimeControlEnabled(enabled) {
     timeControlEnabled = enabled;
@@ -140,6 +143,16 @@ export function setManualTimeValue(value) {
 
 export function setDayNightAngle(angle) {
     dayNightAngle = angle;
+}
+
+export function setCycleSpeedMultiplier(multiplier) {
+    cycleSpeedMultiplier = multiplier;
+    console.log(`Cycle speed set to ${multiplier}x`);
+}
+
+// Expose to console for debugging
+if (typeof window !== 'undefined') {
+    window.setCycleSpeed = setCycleSpeedMultiplier;
 }
 
 // Add all lighting to scene
@@ -162,16 +175,42 @@ export function addLightingToScene(scene) {
 
 // Update day/night cycle
 export function updateDayNightCycle(deltaTime) {
-    // Auto-increment angle if not manually controlled
+    // Auto-increment angles if not manually controlled
     if (!timeControlEnabled) {
-        dayNightAngle += DAY_NIGHT_SPEED * deltaTime;
+        const effectiveDelta = deltaTime * cycleSpeedMultiplier;
+        dayNightAngle += DAY_NIGHT_SPEED * effectiveDelta;
+        orbitInclinationAngle += ORBIT_INCLINATION_SPEED * effectiveDelta;
+        orbitNodeAngle += ORBIT_NODE_SPEED * effectiveDelta;
     }
 
-    // Update sun position
-    const sunRotationAxis = new THREE.Vector3(1, 0, 0);
-    const sunBasePosition = new THREE.Vector3(10, 10, 10).normalize().multiplyScalar(SUN_DISTANCE);
-    sun.position.copy(sunBasePosition);
-    sun.position.applyAxisAngle(sunRotationAxis, dayNightAngle);
+    // Orbital mechanics to ensure sun passes overhead at ALL planet locations
+    // Strategy: Vary orbital inclination (0° to 90°) while rotating the orbital plane
+    //
+    // The inclination oscillates smoothly from equatorial (0°) to polar (90°)
+    // This ensures the sun's path sweeps all latitudes from equator to poles
+    const inclination = Math.abs(Math.sin(orbitInclinationAngle)) * (Math.PI / 2); // 0 to π/2 (0° to 90°)
+
+    // Start with sun in equatorial plane
+    const sunStartPos = new THREE.Vector3(SUN_DISTANCE, 0, 0);
+
+    // Rotate sun around planet in its daily orbit
+    const dailyRotation = new THREE.Quaternion();
+    dailyRotation.setFromAxisAngle(new THREE.Vector3(0, 1, 0), dayNightAngle);
+    sun.position.copy(sunStartPos).applyQuaternion(dailyRotation);
+
+    // Apply inclination tilt (rotate orbital plane around X-axis)
+    // This tilts the orbit from equatorial toward polar
+    const inclinationRotation = new THREE.Quaternion();
+    inclinationRotation.setFromAxisAngle(new THREE.Vector3(1, 0, 0), inclination);
+    sun.position.applyQuaternion(inclinationRotation);
+
+    // Rotate the orbital plane around the planet (longitude of ascending node)
+    // This rotates the tilted orbital plane to cover all longitudes
+    const nodeRotation = new THREE.Quaternion();
+    nodeRotation.setFromAxisAngle(new THREE.Vector3(0, 1, 0), orbitNodeAngle);
+    sun.position.applyQuaternion(nodeRotation);
+
+    // Update sun visuals and lighting
     sunGlow.position.copy(sun.position);
     sunGlow2.position.copy(sun.position);
     sunLight.position.copy(sun.position);

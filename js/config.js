@@ -17,9 +17,9 @@ export const signData = {
     'sign11': 'The paths split up ahead.',
     'sign12': 'I\'m a student of Colorado College, majoring in Computer Science and minoring in Art Studio.',
     'sign13': 'Up ahead is a gallery of my professional works.',
-    'sign17': 'Future projects: TBD',
+    'signlinks2': 'Links to my personal pages!',
     'sign15': 'I interned at Sports Media Inc. as a Software Engineer and Cyber Security Analyst. I discovered over 20 vulnerabilities in deployed and in-development applications, and collaborated with cross-functional teams to remediate them. These vulnerabilities included SQL Injection, exposed API credentials, authentication bypass, and more.',
-    'sign16': 'I\'m currently researching the change of mental health stigma over time through scientific literature under Dr. Estelle Smith of the computer science department at Colorado School of Mines. This work prepares me for future research projects involving the application of my knowledge into HCI (human computer interaction), hopefully benefitting the world of spiritual care. Additionally, I am volunteering at Abode Hospice Care to get an even better understanding of the current state of spiritual care and how technology can be integrated into it.',
+    //'sign16': 'I\'m currently researching the change of mental health stigma over time through scientific literature under Dr. Estelle Smith of the computer science department at Colorado School of Mines. This work prepares me for future research projects involving the application of my knowledge into HCI (human computer interaction), hopefully benefitting the world of spiritual care. Additionally, I am volunteering at Abode Hospice Care to get an even better understanding of the current state of spiritual care and how technology can be integrated into it.',
     'sign14': 'I also explored some penetration testing certifications, earning the eLearnSecurity Junior Penetration Tester (eJPT) certification in August 2025. I am now working towards the PNPT certification.',
     'sign18': 'Updates coming soon!',
     'sign19': 'Professional works this way.',
@@ -30,7 +30,7 @@ export const signData = {
     'sign24': 'Esc for pause menu. ',
     'sign25': 'F to toggle bird\'s eye view. Left click & drag to rotate. Scroll wheel to zoom.',
     'sign26': 'X to reset entirely if you\'re in a pickle.',
-    'signhome': 'Press H to teleport back to your crash landing.',
+    'signhome': 'Press X to teleport back to your crash landing.',
     'signp1': 'I basically grew up outside. And in front of a playstation.',
     'signp2': 'The adirondacks became familiar territory during covid, so why not take a step further and move to the rockies?',
     'signp3': 'And here we are. These passions up ahead were all thanks to the people at Colorado College, and the beautiful state of Colorado.',
@@ -87,6 +87,17 @@ export const accessibilitySettings = {
 
 // Day/night cycle
 export const DAY_NIGHT_SPEED = 0.025;
+
+// Orbital precession - ensures sun passes directly overhead at ALL locations
+// The orbit slowly changes inclination (0° to 90°) and rotates around planet
+// This guarantees every point on the planet experiences zenith sun at some point
+// Complete coverage cycle: 5 full day/night cycles (5 days)
+export const ORBIT_INCLINATION_SPEED = DAY_NIGHT_SPEED / 5; // Changes orbit tilt (0° to 90°)
+export const ORBIT_NODE_SPEED = DAY_NIGHT_SPEED / 5; // Rotates orbit plane around planet
+
+// Time of day presets (angles in radians)
+export const TIME_DAY = 0;           // Noon - sun directly overhead
+export const TIME_NIGHT = Math.PI;   // Midnight - moon overhead
 
 // Moon orbit - faster visible orbit
 // Moon completes one orbit every ~3 day/night cycles for visibility

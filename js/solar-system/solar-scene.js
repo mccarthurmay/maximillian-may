@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { planets, sun, stars } from './planets-config.js';
+import { DeviceCapabilities } from '../device-detection.js';
 
 // Scene, camera, renderer
 export let scene, camera, renderer;
@@ -34,8 +35,10 @@ export function initScene() {
     scene.fog = new THREE.Fog(0x0a0a0a, 50, 100);
 
     // Create camera - 2.5D top-down view
+    // Adjust FOV for mobile: wider FOV = objects appear smaller/farther
+    const cameraFOV = DeviceCapabilities.isMobile ? 60 : 50;
     camera = new THREE.PerspectiveCamera(
-        50,  // Narrower FOV for less distortion
+        cameraFOV,  // 60° on mobile (wider), 50° on desktop
         window.innerWidth / window.innerHeight,
         0.1,
         1000
@@ -85,8 +88,13 @@ function createStars() {
     const starGeometry = new THREE.BufferGeometry();
     const starPositions = [];
 
+    // Adjust star count based on device: 5,000 on mobile, 20,000 on desktop
+    const starCount = DeviceCapabilities.isMobile
+        ? stars.count * 2.5  // 2.5x = 5,000 stars
+        : stars.count * 10;  // 10x = 20,000 stars
+
     // Create stars in a sphere around the scene
-    for (let i = 0; i < stars.count * 10; i++) {  // 10x more stars (20000 total)
+    for (let i = 0; i < starCount; i++) {
         // Use spherical coordinates for even distribution
         const radius = 200 + Math.random() * 300;  // Distance from center (200-500 units)
         const theta = Math.random() * Math.PI * 2;  // Horizontal angle

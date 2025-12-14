@@ -207,31 +207,6 @@ export function setupControls(performanceManager) {
         if (key === 'x' && !introActive) {
             resetToSpawn();
         }
-
-        // Old individual key handlers (kept as fallback, but radial menu is preferred)
-        // Teleport to spawn with 'H' key if near sign1 or signhome
-        if (key === 'h' && !introActive && !isRadialMenuOpen()) {
-            // Find sign1 or signhome in signLabels
-            const homeSign = signLabels.find(sign =>
-                sign.mesh.name.toLowerCase() === 'signhome' ||
-                sign.mesh.name.toLowerCase() === 'sign1'
-            );
-            if (homeSign) {
-                // Get current world position of the sign
-                const signWorldPos = new THREE.Vector3();
-                homeSign.mesh.getWorldPosition(signWorldPos);
-
-                // Calculate distance from camera to sign
-                const distance = camera.position.distanceTo(signWorldPos);
-
-                // Check if within proximity (using normal proximity radius)
-                if (distance < 3.0) {
-                    resetToSpawn();
-                    console.log('Teleported to spawn');
-                }
-            }
-        }
-
         // Photography world teleport with 'P' key if near signphotography
         if (key === 'p' && !introActive) {
             const photoSign = signLabels.find(sign => sign.mesh.name.toLowerCase() === 'signphotography');

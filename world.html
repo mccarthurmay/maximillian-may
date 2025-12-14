@@ -45,17 +45,11 @@
         </div>
 
         <div class="menu-option">
-            <h3>Time of Day</h3>
-            <p>Control the sun/moon position and day/night cycle</p>
-            <div class="time-slider-container">
-                <span class="time-label">Night</span>
-                <input type="range" id="time-slider" min="0" max="100" value="50" class="time-slider">
-                <span class="time-label">Day</span>
-            </div>
-            <div class="time-button-container">
-                <button class="menu-button time-auto-button" id="time-auto-btn">
-                    <span id="time-mode-text">Auto Cycle</span>
-                </button>
+            <h3>Cycle Speed</h3>
+            <p>Control day/night cycle speed (0.1x - 100x)</p>
+            <div class="cycle-speed-container">
+                <input type="range" id="cycle-speed-slider" min="-10" max="20" step="1" value="0">
+                <div id="cycle-speed-label">1x</div>
             </div>
         </div>
 
