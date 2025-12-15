@@ -7,6 +7,7 @@ export async function loadPhotoDatabase(folderFilter = null) {
         id: id,
         cloudinaryUrl: info.url,  // Full secure URL from Cloudinary
         folder: info.folder || 'unknown',  // Which folder: portfolio or rugby
+        location: info.location || null,  // GPS coordinates {lat, lon}
         contentTags: info.content,
         styleTags: info.style,
         lightingTags: info.lighting,

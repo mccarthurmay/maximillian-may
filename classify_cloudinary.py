@@ -197,7 +197,8 @@ def fetch_all_images():
                 result = cloudinary.api.resources_by_asset_folder(
                     folder,
                     max_results=500,
-                    next_cursor=next_cursor
+                    next_cursor=next_cursor,
+                    context=True  # Fetch context metadata for GPS data
                 )
 
                 folder_images = result.get("resources", [])
@@ -220,13 +221,14 @@ def fetch_all_images():
 
     print(f"\nTotal images found: {len(all_images)}")
 
-    # Return public_id, secure_url, folder, and created_at (upload date)
+    # Return public_id, secure_url, folder, created_at, and context (for GPS data)
     return [
         {
             "public_id": r["public_id"],
             "url": r["secure_url"],
             "folder": r.get("folder", "unknown"),
-            "created_at": r.get("created_at", "")  # Cloudinary upload date
+            "created_at": r.get("created_at", ""),  # Cloudinary upload date
+            "context": r.get("context", {})  # Context metadata (contains GPS in custom.alt)
         }
         for r in all_images
     ]
@@ -467,6 +469,27 @@ def get_photo_date(image):
         # print(f"    Error extracting EXIF date: {e}")
         return None
 
+def parse_gps_from_context(context):
+    """Extract GPS coordinates from Cloudinary context field"""
+    if not context or 'custom' not in context:
+        return None
+
+    alt_text = context['custom'].get('alt', '')
+    if not alt_text:
+        return None
+
+    try:
+        # Parse "lat, lon" format (e.g., "38.836523, -104.880055")
+        parts = alt_text.split(',')
+        if len(parts) == 2:
+            lat = float(parts[0].strip())
+            lon = float(parts[1].strip())
+            return {"lat": lat, "lon": lon}
+    except:
+        return None
+
+    return None
+
 # ============================================================================
 # MAIN PROCESSING
 # ============================================================================
@@ -509,6 +532,10 @@ def process_all_images():
                 # Fallback to Cloudinary upload date if no EXIF data
                 photo_date = img_data.get("created_at", "")
 
+            # Parse GPS from context
+            context = img_data.get('context', {})
+            location = parse_gps_from_context(context)
+
             # Calculate saturation to detect truly grayscale images
             saturation = calculate_saturation(image)
 
@@ -532,6 +559,7 @@ def process_all_images():
                 "url": url,
                 "folder": folder,  # Store which folder this image belongs to
                 "created_at": photo_date,  # Use actual photo date from EXIF
+                "location": location,  # GPS coordinates from Cloudinary context
                 "content": content_tags,
                 "style": style_tags,
                 "lighting": lighting_tags,
@@ -593,6 +621,10 @@ def process_images_only(images):
             if photo_date is None:
                 photo_date = img_data.get("created_at", "")
 
+            # Parse GPS from context
+            context = img_data.get('context', {})
+            location = parse_gps_from_context(context)
+
             # Calculate saturation to detect truly grayscale images
             saturation = calculate_saturation(image)
 
@@ -612,6 +644,7 @@ def process_images_only(images):
                 "url": url,
                 "folder": folder,
                 "created_at": photo_date,
+                "location": location,  # GPS coordinates from Cloudinary context
                 "content": content_tags,
                 "style": style_tags,
                 "lighting": lighting_tags,
@@ -661,7 +694,8 @@ if __name__ == "__main__":
                         result = cloudinary.api.resources_by_asset_folder(
                             folder_name,
                             max_results=500,
-                            next_cursor=next_cursor
+                            next_cursor=next_cursor,
+                            context=True  # Fetch context metadata for GPS data
                         )
 
                         folder_images = result.get("resources", [])
@@ -686,7 +720,8 @@ if __name__ == "__main__":
                         "public_id": r["public_id"],
                         "url": r["secure_url"],
                         "folder": r.get("folder", "unknown"),
-                        "created_at": r.get("created_at", "")  # Cloudinary upload date
+                        "created_at": r.get("created_at", ""),  # Cloudinary upload date
+                        "context": r.get("context", {})  # Context metadata (contains GPS in custom.alt)
                     }
                     for r in all_images
                 ]

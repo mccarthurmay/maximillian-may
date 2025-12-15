@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maximillian May - Photo Map</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <link rel="stylesheet" href="css/photography.css">
+    <link rel="stylesheet" href="css/map.css">
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav id="main-nav">
+        <div id="nav-name">MAXIMILLIAN MAY</div>
+        <div id="nav-links">
+            <a href="photography.html" class="nav-link">Portfolio</a>
+            <a href="rugby.html" class="nav-link">Rugby</a>
+            <a href="canvas.html" class="nav-link">Canvas</a>
+            <a href="map.html" class="nav-link active">Map</a>
+            <a href="about.html" class="nav-link">About</a>
+            <a href="https://www.instagram.com/max_mayy/" target="_blank" id="nav-instagram" class="nav-link">
+                <img src="assets/images/instagram.png" alt="Instagram" class="instagram-icon">
+            </a>
+        </div>
+    </nav>
+
+    <!-- Map Container -->
+    <div id="map-container"></div>
+
+    <!-- Photo lightbox -->
+    <div id="photo-lightbox" class="hidden">
+        <div id="lightbox-backdrop"></div>
+        <img id="lightbox-image" src="" alt="">
+        <button id="lightbox-close">×</button>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Main entry -->
+    <script type="module" src="js/photography/photo-map.js"></script>
+</body>
+</html>
