@@ -470,7 +470,7 @@ def get_photo_date(image):
         return None
 
 def parse_gps_from_context(context):
-    """Extract GPS coordinates from Cloudinary context field"""
+    """Extract GPS coordinates from Cloudinary context field (alt text)"""
     if not context or 'custom' not in context:
         return None
 
@@ -479,7 +479,6 @@ def parse_gps_from_context(context):
         return None
 
     try:
-        # Parse "lat, lon" format (e.g., "38.836523, -104.880055")
         parts = alt_text.split(',')
         if len(parts) == 2:
             lat = float(parts[0].strip())
@@ -487,6 +486,51 @@ def parse_gps_from_context(context):
             return {"lat": lat, "lon": lon}
     except:
         return None
+
+    return None
+
+
+def parse_gps_from_filename(public_id):
+    """
+    Extract GPS coordinates from filename if it follows the convention:
+    "36.259318891412796, -108.2517409327799 (1).jpg"
+    public_id from Cloudinary is like "portfolio/36.259318, -108.251740 (1)"
+    (no extension, folder prefix stripped or kept)
+    """
+    import re
+
+    # Get just the filename part (after last slash if any)
+    filename = public_id.split('/')[-1]
+
+    # Match: optional leading content, then two floats separated by comma and optional space
+    # e.g. "36.259318891412796, -108.2517409327799 (1)" or "36.259318, -108.251740"
+    match = re.search(r'(-?\d+\.\d+)_(-?\d+\.\d+)_\d+_', filename)
+    if match:
+        try:
+            lat = float(match.group(1))
+            lon = float(match.group(2))
+            # Sanity check: valid lat/lon ranges
+            if -90 <= lat <= 90 and -180 <= lon <= 180:
+                return {"lat": lat, "lon": lon}
+        except:
+            pass
+
+    return None
+
+
+def get_location(public_id, context):
+    """
+    Get GPS location with fallback chain:
+    1. Context alt text (existing manual tags)
+    2. Filename coordinates
+    """
+    location = parse_gps_from_context(context)
+    if location:
+        return location
+
+    location = parse_gps_from_filename(public_id)
+    if location:
+        return location
 
     return None
 
@@ -534,7 +578,7 @@ def process_all_images():
 
             # Parse GPS from context
             context = img_data.get('context', {})
-            location = parse_gps_from_context(context)
+            location = get_location(public_id, context)
 
             # Calculate saturation to detect truly grayscale images
             saturation = calculate_saturation(image)
