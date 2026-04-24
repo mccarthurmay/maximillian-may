@@ -1,10 +1,12 @@
 :root {
-    --canvas-cream: #faf8f3;
-    --canvas-paper: #f5f3ed;
-    --canvas-dark-text: #2d2d2d;
-    --canvas-accent: #6366f1;
-    --canvas-accent-glow: rgba(99, 102, 241, 0.3);
-    --paper-shadow: rgba(45, 40, 30, 0.08);
+    --bg: #080808;
+    --surface: #111111;
+    --surface-2: #181818;
+    --border: rgba(255, 255, 255, 0.07);
+    --text: #ffffff;
+    --text-dim: rgba(255, 255, 255, 0.4);
+    --accent: #ffffff;
+    --shadow: rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -16,31 +18,14 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-    background: var(--canvas-cream);
-    color: var(--canvas-dark-text);
+    background: var(--bg);
+    color: var(--text);
     overflow: hidden;
-    position: relative;
+    position: fixed;
+    inset: 0;
     touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
-}
-
-body::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image:
-        repeating-linear-gradient(
-            0deg,
-            transparent,
-            transparent 2px,
-            rgba(45, 40, 30, 0.015) 2px,
-            rgba(45, 40, 30, 0.015) 4px
-        );
-    pointer-events: none;
-    z-index: 1;
+    color-scheme: dark;
 }
 
 body > * {
@@ -48,7 +33,10 @@ body > * {
     z-index: 2;
 }
 
-/* Navigation Header */
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+
 #main-nav {
     position: fixed;
     top: 0;
@@ -57,12 +45,13 @@ body > * {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 30px 40px;
+    padding: 28px 40px;
     padding-left: max(40px, env(safe-area-inset-left));
     padding-right: max(40px, env(safe-area-inset-right));
-    padding-top: max(30px, env(safe-area-inset-top));
+    padding-top: max(28px, env(safe-area-inset-top));
     z-index: 200;
-    background: var(--canvas-cream);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
     transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
@@ -72,126 +61,300 @@ body > * {
 }
 
 #nav-name {
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 400;
-    letter-spacing: 0.1em;
-    color: var(--canvas-dark-text);
+    letter-spacing: 0.12em;
+    color: var(--text);
 }
 
 #nav-links {
     display: flex;
-    gap: 40px;
+    gap: 36px;
     align-items: center;
 }
 
 .nav-link {
-    font-size: 0.95rem;
-    color: var(--canvas-dark-text);
+    font-size: 0.88rem;
+    color: var(--text-dim);
     text-decoration: none;
-    position: relative;
+    letter-spacing: 0.04em;
     transition: color 0.2s ease;
     font-weight: 400;
     touch-action: manipulation;
 }
 
 .nav-link:hover {
-    color: var(--canvas-accent);
+    color: var(--text);
 }
 
 .nav-link.active {
+    color: var(--text);
     text-decoration: underline;
     text-underline-offset: 4px;
+    text-decoration-color: #ffffff;
 }
 
 #nav-instagram {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
 }
 
 .instagram-icon {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     vertical-align: text-top;
-    opacity: 1;
+    opacity: 0.45;
     transition: opacity 0.2s ease;
+    filter: invert(1);
 }
 
 .instagram-icon:hover {
-    opacity: 1;
+    opacity: 0.9;
 }
 
-/* View Containers */
+/* ============================================================
+   VIEW CONTAINERS
+   ============================================================ */
+
 .view-container {
     display: none;
     width: 100%;
-    height: 100vh;
+    height: 100%;
 }
 
 .view-container.active {
     display: block;
 }
 
-#photo-canvas-container {
+/* ============================================================
+   PORTFOLIO GRID
+   ============================================================ */
+
+#portfolio-view {
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--bg);
+    position: relative;
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+#portfolio-view::-webkit-scrollbar {
+    width: 5px;
+}
+
+#portfolio-view::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#portfolio-view::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 3px;
+}
+
+#portfolio-view::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+#portfolio-grid {
+    max-width: 1600px;
+    margin: 0 auto;
+    /* top padding clears nav; bottom padding clears filter bar */
+    padding: 90px 32px 120px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+}
+
+.portfolio-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.portfolio-photo {
+    position: relative;
     width: 100%;
-    height: 100vh;
-    background: var(--canvas-cream);
     overflow: hidden;
-    cursor: grab;
-}
-
-#photo-canvas-container:active {
-    cursor: grabbing;
-}
-
-#photo-canvas-container.hovering-photo {
-    cursor: zoom-in;
-}
-
-/* UI Elements */
-.ui-element {
-    position: fixed;
-    padding: 15px 25px;
-    background: var(--canvas-paper);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(45, 40, 30, 0.12);
-    border-radius: 8px;
-    font-size: 1rem;
-    color: var(--canvas-dark-text);
-    box-shadow: 0 2px 8px var(--paper-shadow);
-    z-index: 100;
-    pointer-events: none;
-}
-
-#mode-indicator {
-    display: none;  /* Hide since we only have one mode */
-}
-
-#photo-counter {
-    bottom: 20px;
-    left: 20px;
-    opacity: 0.7;
-}
-
-#instructions {
-    top: 20px;
-    left: 20px;
+    border-radius: 3px;
+    cursor: pointer;
     opacity: 0;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.8s ease, transform 0.3s ease;
+    background: var(--surface);
 }
 
-#instructions.visible {
+.portfolio-photo.loaded {
     opacity: 1;
 }
 
-#instructions p {
-    margin: 5px 0;
-    font-size: 0.95rem;
+.portfolio-photo.loaded:hover {
+    transform: translateY(-4px);
 }
 
-#instructions strong {
-    color: var(--canvas-accent);
+.portfolio-photo img {
+    width: 100%;
+    height: auto;
+    display: block;
 }
 
-/* Photo Lightbox */
+/* ============================================================
+   FILTER BAR — BOTTOM
+   ============================================================ */
+
+#filter-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 150;
+    display: flex;
+    justify-content: center;
+    padding: 16px 0 max(16px, env(safe-area-inset-bottom));
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(8,8,8,0.9) 0%, transparent 100%);
+}
+
+#filter-controls {
+    display: flex;
+    align-items: stretch;
+    pointer-events: auto;
+    background: rgba(22,22,22,0.92);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 100px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.7);
+    overflow: hidden;
+}
+
+/* Each filter pill button */
+.filter-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    white-space: nowrap;
+    user-select: none;
+    border-radius: 0;
+}
+
+.filter-pill:hover {
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.75);
+}
+
+.filter-pill.active {
+    color: #ffffff;
+}
+
+.filter-pill .pill-icon {
+    font-size: 0.72rem;
+    opacity: 0.5;
+}
+
+.filter-pill.active .pill-icon {
+    opacity: 0.8;
+}
+
+.filter-pill .pill-label {
+    font-size: 0.8rem;
+}
+
+.filter-pill .pill-count {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    background: rgba(255,255,255,0.14);
+    border-radius: 100px;
+    padding: 1px 7px;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+/* Divider between pills inside the box */
+.filter-divider {
+    width: 1px;
+    background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
+    align-self: stretch;
+    margin: 6px 0;
+}
+
+/* Reset pill — sits flush at the right end */
+.filter-pill.reset-pill {
+    color: rgba(255,255,255,0.4);
+    border-left: 1px solid rgba(255,255,255,0.08);
+}
+
+.filter-pill.reset-pill:hover {
+    color: #fff;
+    background: rgba(255,255,255,0.06);
+}
+
+/* Dropdown panel */
+.filter-dropdown {
+    position: fixed;
+    bottom: 72px;
+    background: #141414;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.7);
+    display: none;
+    z-index: 300;
+    min-width: 200px;
+}
+
+.filter-dropdown.open {
+    display: block;
+}
+
+.filter-dropdown-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.45);
+    cursor: pointer;
+    transition: background 0.1s, color 0.1s;
+    gap: 16px;
+}
+
+.filter-dropdown-item:hover {
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.8);
+}
+
+.filter-dropdown-item.selected {
+    color: #ffffff;
+}
+
+.filter-dropdown-item .item-count {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.3);
+    flex-shrink: 0;
+}
+
+.filter-dropdown-item.selected .item-count {
+    color: rgba(255,255,255,0.6);
+}
+
+/* ============================================================
+   LIGHTBOX
+   ============================================================ */
+
 #photo-lightbox {
     position: fixed;
     top: 0;
@@ -223,70 +386,147 @@ body > * {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(26, 26, 26, 0.95);
-    backdrop-filter: blur(10px);
+    background: rgba(8, 8, 8, 0.96);
+    backdrop-filter: blur(12px);
     cursor: pointer;
+}
+
+#lightbox-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    max-width: 95vw;
+    max-height: 90vh;
+    z-index: 1001;
 }
 
 #lightbox-image {
     position: relative;
-    max-width: 90%;
-    max-height: 90%;
+    max-width: 100%;
+    max-height: 90vh;
     object-fit: contain;
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
     z-index: 1001;
     opacity: 0;
     transition: opacity 0.4s ease;
+    flex-shrink: 0;
 }
 
 #lightbox-image.loaded {
     opacity: 1;
 }
 
+#lightbox-info {
+    width: 170px;
+    flex-shrink: 0;
+    align-self: center;
+}
+
+#lightbox-info.hidden {
+    display: none;
+}
+
+#lightbox-info-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.info-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+.info-value {
+    font-size: 0.78rem;
+    color: var(--text);
+    opacity: 0.85;
+}
+
 #lightbox-close {
     position: absolute;
-    top: 30px;
-    right: 30px;
-    width: 40px;
-    height: 40px;
+    top: 24px;
+    right: 24px;
+    width: 36px;
+    height: 36px;
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 1.8rem;
+    color: var(--text-dim);
+    font-size: 1.6rem;
     font-weight: 300;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 1002;
-    transition: color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    transition: color 0.2s ease, transform 0.2s ease;
     line-height: 1;
     touch-action: manipulation;
 }
 
 #lightbox-close:hover {
-    color: rgba(255, 255, 255, 1);
+    color: var(--text);
     transform: scale(1.1);
 }
 
-/* Responsive */
+/* ============================================================
+   LEGACY / CANVAS UI ELEMENTS
+   ============================================================ */
+
+.ui-element {
+    position: fixed;
+    padding: 12px 20px;
+    background: var(--surface-2);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: var(--text);
+    box-shadow: 0 2px 8px var(--shadow);
+    z-index: 100;
+    pointer-events: none;
+}
+
+#mode-indicator { display: none; }
+
+#photo-canvas-container {
+    width: 100%;
+    height: 100vh;
+    background: var(--bg);
+    overflow: hidden;
+    cursor: grab;
+}
+
+#photo-canvas-container:active { cursor: grabbing; }
+#photo-canvas-container.hovering-photo { cursor: zoom-in; }
+
+/* ============================================================
+   RESPONSIVE — MOBILE
+   ============================================================ */
+
 @media (max-width: 768px) {
-    /* Prevent overscroll and improve touch experience */
     body {
         overscroll-behavior: none;
         -webkit-user-select: none;
         user-select: none;
     }
 
-    /* Navigation improvements */
     #main-nav {
-        padding: 15px 20px;
+        padding: 14px 20px;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
     }
 
     #nav-name {
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         width: 100%;
         text-align: center;
         order: -1;
@@ -295,275 +535,87 @@ body > * {
     #nav-links {
         width: 100%;
         justify-content: center;
-        gap: 15px;
+        gap: 12px;
         flex-wrap: wrap;
     }
 
     .nav-link {
-        font-size: 0.9rem;
-        padding: 8px 12px;
+        font-size: 0.85rem;
+        padding: 8px 10px;
         min-height: 44px;
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
-    .instagram-icon {
-        width: 24px;
-        height: 24px;
+    #portfolio-grid {
+        flex-direction: column;
+        padding: 100px 14px 140px;
+        gap: 12px;
     }
 
-    /* UI Elements */
-    #mode-indicator {
-        font-size: 0.85rem;
-        top: 10px;
-        right: 10px;
-        padding: 8px 12px;
-    }
-
-    #photo-counter {
-        font-size: 0.85rem;
-        bottom: 10px;
-        left: 10px;
-        padding: 8px 12px;
-        opacity: 0.9;
-    }
-
-    #instructions {
-        font-size: 0.8rem;
-        padding: 8px 12px;
-        top: 10px;
-        left: 10px;
-    }
-
-    /* Full-screen lightbox on mobile */
-    #lightbox-image {
-        max-width: 100%;
-        max-height: 100%;
+    .portfolio-column {
         width: 100%;
-        height: 100%;
-        object-fit: contain;
+        gap: 12px;
     }
 
-    /* Larger, easier to tap close button */
+    #filter-controls {
+        gap: 4px;
+        padding: 6px 12px;
+    }
+
+    .filter-select {
+        font-size: 0.72rem;
+        min-width: 60px;
+    }
+
+    /* Stack lightbox info below image on mobile */
+    #lightbox-content {
+        flex-direction: column;
+        align-items: center;
+        max-height: 95vh;
+        overflow-y: auto;
+    }
+
+    #lightbox-info {
+        width: 100%;
+        max-width: 360px;
+        padding: 0 20px 20px;
+    }
+
     #lightbox-close {
-        width: 50px;
-        height: 50px;
-        font-size: 2rem;
+        width: 44px;
+        height: 44px;
+        font-size: 1.8rem;
         top: env(safe-area-inset-top, 10px);
         right: env(safe-area-inset-right, 10px);
-        background: rgba(0, 0, 0, 0.3);
+        background: rgba(0, 0, 0, 0.4);
         border-radius: 50%;
-        backdrop-filter: blur(10px);
     }
 
-    #lightbox-close:active {
-        background: rgba(0, 0, 0, 0.5);
-        transform: scale(0.95);
-    }
-
-    /* Canvas container optimizations */
-    #photo-canvas-container {
-        touch-action: none;
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Ensure lightbox backdrop is full coverage */
     #lightbox-backdrop {
         background: rgba(0, 0, 0, 0.98);
     }
 }
 
-/* Tablet optimizations */
+/* RESPONSIVE — TABLET */
 @media (min-width: 769px) and (max-width: 1024px) {
-    #lightbox-image {
-        max-width: 90%;
-        max-height: 90%;
-    }
-
-    #lightbox-close {
-        width: 45px;
-        height: 45px;
-        font-size: 1.8rem;
-        background: rgba(0, 0, 0, 0.2);
-        border-radius: 50%;
-        backdrop-filter: blur(10px);
-    }
-
-    #lightbox-close:hover {
-        background: rgba(0, 0, 0, 0.4);
-    }
-
-    #main-nav {
-        padding: 25px 30px;
-    }
-
-    #nav-links {
-        gap: 30px;
-    }
+    #main-nav { padding: 22px 28px; }
+    #nav-links { gap: 28px; }
 }
 
-/* Very small screens */
+/* RESPONSIVE — VERY SMALL */
 @media (max-width: 480px) {
-    #nav-name {
-        font-size: 0.75rem;
-        letter-spacing: 0.08em;
-        padding-bottom: 5px;
-    }
-
-    #nav-links {
-        gap: 10px;
-    }
-
-    .nav-link {
-        font-size: 0.8rem;
-        padding: 6px 10px;
-    }
-
-    #photo-counter {
-        font-size: 0.75rem;
-        padding: 6px 10px;
-    }
+    #nav-name { font-size: 0.72rem; letter-spacing: 0.08em; }
+    #nav-links { gap: 8px; }
+    .nav-link { font-size: 0.78rem; padding: 6px 8px; }
 }
 
-/* Mobile landscape */
+/* RESPONSIVE — LANDSCAPE MOBILE */
 @media (max-width: 896px) and (max-height: 414px) and (orientation: landscape) {
-    #main-nav {
-        padding: 10px 15px;
-    }
-
-    #nav-name {
-        font-size: 0.75rem;
-        width: auto;
-        margin-right: 15px;
-    }
-
-    #nav-links {
-        width: auto;
-        gap: 15px;
-    }
-
-    .nav-link {
-        font-size: 0.8rem;
-        padding: 5px 10px;
-        min-height: 36px;
-    }
-
-    #photo-counter {
-        bottom: 8px;
-        left: 8px;
-        font-size: 0.75rem;
-        padding: 6px 10px;
-    }
-
-    #lightbox-close {
-        top: 8px;
-        right: 8px;
-        width: 44px;
-        height: 44px;
-    }
-}
-
-/* Portfolio Grid View */
-#portfolio-view {
-    overflow-y: auto;
-    overflow-x: hidden;
-    background: var(--canvas-cream);
-    position: relative;
-}
-
-#portfolio-view::before {
-    content: '';
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-image:
-        radial-gradient(circle at 20% 50%, rgba(250, 248, 243, 0.5) 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(245, 243, 237, 0.5) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 0;
-}
-
-#portfolio-grid {
-    max-width: 1600px;
-    margin: 0 auto;
-    padding: 100px 40px 60px;
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
-    position: relative;
-    z-index: 1;
-}
-
-.portfolio-column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.portfolio-photo {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    border-radius: 2px;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 1.2s ease,
-                box-shadow 0.4s ease,
-                border-color 0.4s ease,
-                transform 0.4s ease;
-    border: 1px solid rgba(45, 40, 30, 0.08);
-    box-shadow:
-        0 1px 3px rgba(45, 40, 30, 0.06),
-        0 2px 8px var(--paper-shadow);
-    background: #fefdfb;
-}
-
-.portfolio-photo.loaded {
-    opacity: 1;
-}
-
-.portfolio-photo.loaded:hover {
-    transform: translateY(-6px);
-    box-shadow:
-        0 4px 12px rgba(45, 40, 30, 0.1),
-        0 12px 32px rgba(45, 40, 30, 0.15);
-    border-color: rgba(45, 40, 30, 0.12);
-}
-
-.portfolio-photo img {
-    width: 100%;
-    height: auto;
-    display: block;
-}
-
-/* Portfolio responsive */
-@media (max-width: 1200px) {
-    /* Keep 3 columns on tablets */
-}
-
-@media (max-width: 768px) {
-    #portfolio-grid {
-        flex-direction: column;
-        padding: 80px 20px 40px;
-    }
-
-    .portfolio-column {
-        width: 100%;
-    }
-}
-
-    #view-tabs {
-        top: 15px;
-        right: 15px;
-        padding: 5px;
-    }
-
-    .tab-button {
-        padding: 6px 16px;
-        font-size: 0.9rem;
-    }
+    #main-nav { padding: 8px 14px; }
+    #nav-name { font-size: 0.72rem; width: auto; margin-right: 12px; }
+    #nav-links { width: auto; gap: 12px; }
+    .nav-link { font-size: 0.78rem; padding: 4px 8px; min-height: 36px; }
+    #lightbox-close { top: 8px; right: 8px; width: 40px; height: 40px; }
 }

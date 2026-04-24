@@ -15,8 +15,8 @@
 
 /* Custom marker styling for pins */
 .photo-marker {
-    background-color: #fff;
-    border: 2px solid #1a1a1a;
+    background-color: var(--text-dim);
+    border: 2px solid var(--text);
     border-radius: 50%;
     width: 20px;
     height: 20px;

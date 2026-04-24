@@ -6,17 +6,13 @@ body {
     max-width: 800px;
     margin: 0 auto;
     padding: 120px 40px 60px;
-    color: var(--canvas-dark-text);
 }
 
 .about-container {
-    background: var(--canvas-paper);
+    background: var(--surface);
     padding: 60px;
-    border-radius: 2px;
-    border: 1px solid rgba(45, 40, 30, 0.08);
-    box-shadow:
-        0 1px 3px rgba(45, 40, 30, 0.06),
-        0 2px 8px var(--paper-shadow);
+    border-radius: 3px;
+    border: 1px solid var(--border);
 }
 
 .about-container h1 {
@@ -24,20 +20,21 @@ body {
     font-weight: 400;
     letter-spacing: 0.05em;
     margin-bottom: 30px;
-    color: var(--canvas-dark-text);
+    color: var(--text);
 }
 
 .about-container p {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     line-height: 1.8;
     margin-bottom: 20px;
-    color: var(--canvas-dark-text);
+    color: var(--text);
+    opacity: 0.85;
 }
 
 .about-section {
     margin-top: 50px;
     padding-top: 40px;
-    border-top: 1px solid rgba(45, 40, 30, 0.1);
+    border-top: 1px solid var(--border);
 }
 
 .about-section h2 {
@@ -45,14 +42,14 @@ body {
     font-weight: 400;
     letter-spacing: 0.05em;
     margin-bottom: 25px;
-    color: var(--canvas-dark-text);
+    color: var(--text);
 }
 
 .about-section h3 {
     font-size: 1.3rem;
     font-weight: 500;
     margin-bottom: 10px;
-    color: var(--canvas-dark-text);
+    color: var(--text);
 }
 
 .project-item {
@@ -74,7 +71,7 @@ body {
     font-weight: 400;
     letter-spacing: 0.05em;
     margin-bottom: 20px;
-    color: var(--canvas-dark-text);
+    color: var(--text);
 }
 
 .contact-form {
@@ -88,10 +85,11 @@ body {
 .form-group label {
     display: block;
     margin-bottom: 8px;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 500;
-    color: var(--canvas-dark-text);
-    letter-spacing: 0.02em;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .form-group input,
@@ -100,20 +98,19 @@ body {
     width: 100%;
     padding: 12px 15px;
     font-size: 1rem;
-    border: 1px solid rgba(45, 40, 30, 0.2);
-    border-radius: 2px;
-    background: var(--canvas-paper);
-    color: var(--canvas-dark-text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface-2);
+    color: var(--text);
     font-family: inherit;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: border-color 0.2s ease;
 }
 
 .form-group input:focus,
 .form-group textarea:focus,
 .form-group select:focus {
     outline: none;
-    border-color: var(--canvas-dark-text);
-    box-shadow: 0 0 0 3px rgba(45, 40, 30, 0.05);
+    border-color: var(--accent);
 }
 
 .form-group textarea {
@@ -123,25 +120,24 @@ body {
 
 .submit-button {
     padding: 12px 40px;
-    background: var(--canvas-dark-text);
-    color: var(--canvas-paper);
+    background: #ffffff;
+    color: #080808;
     border: none;
-    border-radius: 2px;
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.05em;
+    border-radius: 3px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .submit-button:hover {
-    background: rgba(45, 40, 30, 0.85);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(45, 40, 30, 0.15);
+    opacity: 0.85;
+    transform: translateY(-1px);
 }
 
 .submit-button:disabled {
-    opacity: 0.6;
+    opacity: 0.4;
     cursor: not-allowed;
     transform: none;
 }
@@ -149,63 +145,61 @@ body {
 .form-message {
     margin-top: 15px;
     padding: 12px 15px;
-    border-radius: 2px;
-    font-size: 0.95rem;
+    border-radius: 3px;
+    font-size: 0.9rem;
     display: none;
 }
 
 .form-message.success {
     display: block;
-    background: #d4edda;
-    color: #155724;
-    border: 1px solid #c3e6cb;
+    background: rgba(74, 222, 128, 0.12);
+    color: #4ade80;
+    border: 1px solid rgba(74, 222, 128, 0.25);
 }
 
 .form-message.error {
     display: block;
-    background: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.25);
 }
 
 /* Direct Contact Section */
 .direct-contact-section {
     padding-top: 30px;
-    border-top: 1px solid rgba(45, 40, 30, 0.1);
+    border-top: 1px solid var(--border);
 }
 
 .direct-contact-info p {
     margin-bottom: 15px;
-    font-size: 1.05rem;
+    font-size: 1rem;
     line-height: 1.6;
+    opacity: 0.85;
 }
 
 .direct-contact-info a {
-    color: var(--canvas-dark-text);
+    color: var(--text);
     text-decoration: none;
-    border-bottom: 1px solid rgba(45, 40, 30, 0.3);
-    transition: border-color 0.3s ease;
+    border-bottom: 1px solid var(--border);
+    transition: border-color 0.2s ease, color 0.2s ease;
 }
 
 .direct-contact-info a:hover {
-    border-bottom-color: var(--canvas-dark-text);
+    color: var(--accent);
+    border-bottom-color: var(--accent);
 }
 
 @media (max-width: 768px) {
     #about-content {
-        padding: 100px 20px 40px;
+        padding: 100px 16px 40px;
     }
 
     .about-container {
-        padding: 40px 30px;
+        padding: 36px 24px;
     }
 
     .about-container h1 {
         font-size: 2rem;
-    }
-
-    .about-container p {
-        font-size: 1rem;
     }
 
     .about-section {
@@ -217,19 +211,6 @@ body {
         font-size: 1.5rem;
     }
 
-    .about-section h3 {
-        font-size: 1.1rem;
-    }
-
-    .contact-form-section h3,
-    .direct-contact-section h3 {
-        font-size: 1.2rem;
-    }
-
-    .contact-form {
-        max-width: 100%;
-    }
-
     .form-group input,
     .form-group textarea,
     .form-group select {
@@ -239,9 +220,5 @@ body {
     .submit-button {
         width: 100%;
         padding: 14px 20px;
-    }
-
-    .direct-contact-info p {
-        font-size: 1rem;
     }
 }
