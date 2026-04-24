@@ -35527,5 +35527,1328 @@
       "conservation",
       "other"
     ]
+  },
+  "37.968147_-105.568680_people_5_ykvftu": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007707/37.968147_-105.568680_people_5_ykvftu.jpg",
+    "folder": "favorites",
+    "created_at": "2026-04-24T05:15:07Z",
+    "location": {
+      "lat": 37.968147,
+      "lon": -105.56868
+    },
+    "location_name": "Westcliffe, Colorado, USA",
+    "subjects": [
+      "people",
+      "other"
+    ],
+    "colors": [
+      "earth tones",
+      "brown dominant"
+    ],
+    "color_palette": [
+      {
+        "r": 71,
+        "g": 77,
+        "b": 83,
+        "weight": 0.30898809523809523
+      },
+      {
+        "r": 30,
+        "g": 42,
+        "b": 52,
+        "weight": 0.20083333333333334
+      },
+      {
+        "r": 80,
+        "g": 118,
+        "b": 147,
+        "weight": 0.16797619047619047
+      },
+      {
+        "r": 166,
+        "g": 197,
+        "b": 216,
+        "weight": 0.16595238095238096
+      },
+      {
+        "r": 121,
+        "g": 120,
+        "b": 109,
+        "weight": 0.15625
+      }
+    ],
+    "camera": {},
+    "all_tags": [
+      "earth tones",
+      "brown dominant",
+      "people",
+      "other"
+    ]
+  },
+  "38.58690498303226_-107.71916458819962_earth_q3p6av_4_vk7svv": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007705/38.58690498303226_-107.71916458819962_earth_q3p6av_4_vk7svv.jpg",
+    "folder": "favorites",
+    "created_at": "2026-01-18T03:48:16",
+    "location": {
+      "lat": 38.58690498303226,
+      "lon": -107.71916458819962
+    },
+    "location_name": "Olathe, Colorado, USA",
+    "subjects": [
+      "earth",
+      "other"
+    ],
+    "colors": [
+      "gray dominant",
+      "black dominant"
+    ],
+    "color_palette": [
+      {
+        "r": 105,
+        "g": 105,
+        "b": 107,
+        "weight": 0.36047619047619045
+      },
+      {
+        "r": 90,
+        "g": 90,
+        "b": 92,
+        "weight": 0.3469642857142857
+      },
+      {
+        "r": 11,
+        "g": 13,
+        "b": 18,
+        "weight": 0.14732142857142858
+      },
+      {
+        "r": 131,
+        "g": 130,
+        "b": 131,
+        "weight": 0.0894047619047619
+      },
+      {
+        "r": 63,
+        "g": 64,
+        "b": 67,
+        "weight": 0.05583333333333333
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "100.0",
+      "shutter_speed": "1/640s",
+      "aperture": "9.0",
+      "iso": "200",
+      "lens": "LUMIX G VARIO 100-300/F4.0-5.6II",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "gray dominant",
+      "black dominant",
+      "earth",
+      "other"
+    ]
+  },
+  "36.83920137849508_-108.01106591751683_architecture_11_zl9xfy": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007703/36.83920137849508_-108.01106591751683_architecture_11_zl9xfy.jpg",
+    "folder": "favorites",
+    "created_at": "2026-04-24T05:15:03Z",
+    "location": {
+      "lat": 36.83920137849508,
+      "lon": -108.01106591751683
+    },
+    "location_name": "Aztec, New Mexico, USA",
+    "subjects": [
+      "architecture",
+      "other"
+    ],
+    "colors": [
+      "warm colors",
+      "earth tones"
+    ],
+    "color_palette": [
+      {
+        "r": 23,
+        "g": 4,
+        "b": 2,
+        "weight": 0.5693805309734513
+      },
+      {
+        "r": 67,
+        "g": 32,
+        "b": 11,
+        "weight": 0.21545722713864307
+      },
+      {
+        "r": 114,
+        "g": 66,
+        "b": 37,
+        "weight": 0.10896755162241888
+      },
+      {
+        "r": 254,
+        "g": 252,
+        "b": 250,
+        "weight": 0.09174041297935104
+      },
+      {
+        "r": 214,
+        "g": 157,
+        "b": 117,
+        "weight": 0.014454277286135693
+      }
+    ],
+    "camera": {},
+    "all_tags": [
+      "warm colors",
+      "earth tones",
+      "architecture",
+      "other"
+    ]
+  },
+  "28.72837523210793_-13.864769534162548_animal_vskcwl": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007701/28.72837523210793_-13.864769534162548_animal_vskcwl.jpg",
+    "folder": "favorites",
+    "created_at": "2026-03-28T19:37:22",
+    "location": {
+      "lat": 28.72837523210793,
+      "lon": -13.864769534162548
+    },
+    "location_name": "La Oliva, Spain",
+    "subjects": [
+      "animal",
+      "other"
+    ],
+    "colors": [
+      "muted colors",
+      "low saturation"
+    ],
+    "color_palette": [
+      {
+        "r": 74,
+        "g": 64,
+        "b": 62,
+        "weight": 0.33476190476190476
+      },
+      {
+        "r": 112,
+        "g": 101,
+        "b": 93,
+        "weight": 0.24029761904761904
+      },
+      {
+        "r": 26,
+        "g": 18,
+        "b": 17,
+        "weight": 0.19005952380952382
+      },
+      {
+        "r": 155,
+        "g": 151,
+        "b": 143,
+        "weight": 0.17041666666666666
+      },
+      {
+        "r": 222,
+        "g": 223,
+        "b": 220,
+        "weight": 0.06446428571428571
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "28.0",
+      "shutter_speed": "1/400s",
+      "aperture": "4.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "muted colors",
+      "low saturation",
+      "animal",
+      "other"
+    ]
+  },
+  "29.0409347131397_-13.728497618532558_animal_conservation_7_tl9si5_gyvt40": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007698/29.0409347131397_-13.728497618532558_animal_conservation_7_tl9si5_gyvt40.jpg",
+    "folder": "favorites",
+    "created_at": "2026-03-17T14:12:58",
+    "location": {
+      "lat": 29.0409347131397,
+      "lon": -13.728497618532558
+    },
+    "location_name": "Tinajo, Spain",
+    "subjects": [
+      "animal",
+      "conservation",
+      "other"
+    ],
+    "colors": [
+      "muted colors",
+      "earth tones"
+    ],
+    "color_palette": [
+      {
+        "r": 52,
+        "g": 46,
+        "b": 43,
+        "weight": 0.37047619047619046
+      },
+      {
+        "r": 69,
+        "g": 63,
+        "b": 56,
+        "weight": 0.29160714285714284
+      },
+      {
+        "r": 22,
+        "g": 19,
+        "b": 17,
+        "weight": 0.16428571428571428
+      },
+      {
+        "r": 90,
+        "g": 85,
+        "b": 79,
+        "weight": 0.14434523809523808
+      },
+      {
+        "r": 132,
+        "g": 144,
+        "b": 140,
+        "weight": 0.029285714285714286
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "45.0",
+      "shutter_speed": "1/1000s",
+      "aperture": "4.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "muted colors",
+      "earth tones",
+      "animal",
+      "conservation",
+      "other"
+    ]
+  },
+  "36.25937079847455_-108.25161218675068_earth_chfmnb_14_eqnh8f": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007697/36.25937079847455_-108.25161218675068_earth_chfmnb_14_eqnh8f.jpg",
+    "folder": "favorites",
+    "created_at": "2026-04-24T05:14:57Z",
+    "location": {
+      "lat": 36.25937079847455,
+      "lon": -108.25161218675068
+    },
+    "location_name": "Napi Headquarters, New Mexico, USA",
+    "subjects": [
+      "earth",
+      "other"
+    ],
+    "colors": [
+      "blue dominant",
+      "high saturation"
+    ],
+    "color_palette": [
+      {
+        "r": 1,
+        "g": 90,
+        "b": 174,
+        "weight": 0.32837758112094395
+      },
+      {
+        "r": 6,
+        "g": 133,
+        "b": 215,
+        "weight": 0.24424778761061947
+      },
+      {
+        "r": 112,
+        "g": 124,
+        "b": 135,
+        "weight": 0.203952802359882
+      },
+      {
+        "r": 57,
+        "g": 64,
+        "b": 72,
+        "weight": 0.11734513274336283
+      },
+      {
+        "r": 136,
+        "g": 187,
+        "b": 226,
+        "weight": 0.10607669616519175
+      }
+    ],
+    "camera": {},
+    "all_tags": [
+      "blue dominant",
+      "high saturation",
+      "earth",
+      "other"
+    ]
+  },
+  "38.017558_-107.565661_earth_1_kh1t4m": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007694/38.017558_-107.565661_earth_1_kh1t4m.jpg",
+    "folder": "favorites",
+    "created_at": "2025-10-17T16:35:12",
+    "location": {
+      "lat": 38.017558,
+      "lon": -107.565661
+    },
+    "location_name": "Ouray, Colorado, USA",
+    "subjects": [
+      "earth",
+      "other"
+    ],
+    "colors": [
+      "earth tones"
+    ],
+    "color_palette": [
+      {
+        "r": 19,
+        "g": 19,
+        "b": 11,
+        "weight": 0.455811209439528
+      },
+      {
+        "r": 3,
+        "g": 3,
+        "b": 1,
+        "weight": 0.304070796460177
+      },
+      {
+        "r": 39,
+        "g": 38,
+        "b": 30,
+        "weight": 0.1663716814159292
+      },
+      {
+        "r": 68,
+        "g": 71,
+        "b": 71,
+        "weight": 0.06112094395280236
+      },
+      {
+        "r": 129,
+        "g": 135,
+        "b": 158,
+        "weight": 0.012625368731563422
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "15.0",
+      "shutter_speed": "40.0s",
+      "aperture": "4.0",
+      "iso": "1600",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "earth tones",
+      "earth",
+      "other"
+    ]
+  },
+  "38.838480_-104.883839_other_6_p2md8p": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007692/38.838480_-104.883839_other_6_p2md8p.jpg",
+    "folder": "favorites",
+    "created_at": "2025-11-24T14:16:41",
+    "location": {
+      "lat": 38.83848,
+      "lon": -104.883839
+    },
+    "location_name": "Colorado Springs, Colorado, USA",
+    "subjects": [
+      "other"
+    ],
+    "colors": [
+      "desaturated",
+      "monochromatic"
+    ],
+    "color_palette": [
+      {
+        "r": 93,
+        "g": 93,
+        "b": 93,
+        "weight": 0.5201785714285714
+      },
+      {
+        "r": 13,
+        "g": 13,
+        "b": 13,
+        "weight": 0.21083333333333334
+      },
+      {
+        "r": 81,
+        "g": 81,
+        "b": 81,
+        "weight": 0.1138095238095238
+      },
+      {
+        "r": 33,
+        "g": 33,
+        "b": 33,
+        "weight": 0.0844047619047619
+      },
+      {
+        "r": 62,
+        "g": 62,
+        "b": 62,
+        "weight": 0.07077380952380953
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "45.0",
+      "shutter_speed": "2.5s",
+      "aperture": "4.0",
+      "iso": "1600",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "desaturated",
+      "monochromatic",
+      "other"
+    ]
+  },
+  "40.381096_-105.937772_people_5_r8ahmn": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007690/40.381096_-105.937772_people_5_r8ahmn.jpg",
+    "folder": "favorites",
+    "created_at": "2026-04-24T05:14:50Z",
+    "location": {
+      "lat": 40.381096,
+      "lon": -105.937772
+    },
+    "location_name": "Granby, Colorado, USA",
+    "subjects": [
+      "people",
+      "other"
+    ],
+    "colors": [
+      "earth tones",
+      "multicolored"
+    ],
+    "color_palette": [
+      {
+        "r": 68,
+        "g": 69,
+        "b": 24,
+        "weight": 0.26242937853107345
+      },
+      {
+        "r": 90,
+        "g": 89,
+        "b": 58,
+        "weight": 0.24180790960451978
+      },
+      {
+        "r": 162,
+        "g": 173,
+        "b": 199,
+        "weight": 0.2115819209039548
+      },
+      {
+        "r": 141,
+        "g": 142,
+        "b": 146,
+        "weight": 0.1836723163841808
+      },
+      {
+        "r": 127,
+        "g": 117,
+        "b": 80,
+        "weight": 0.10050847457627118
+      }
+    ],
+    "camera": {},
+    "all_tags": [
+      "earth tones",
+      "multicolored",
+      "people",
+      "other"
+    ]
+  },
+  "40.381096_-105.937772_people_2_x8n2rk": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007688/40.381096_-105.937772_people_2_x8n2rk.jpg",
+    "folder": "favorites",
+    "created_at": "2025-08-04T14:43:40",
+    "location": {
+      "lat": 40.381096,
+      "lon": -105.937772
+    },
+    "location_name": "Granby, Colorado, USA",
+    "subjects": [
+      "people",
+      "other"
+    ],
+    "colors": [
+      "earth tones",
+      "muted colors"
+    ],
+    "color_palette": [
+      {
+        "r": 69,
+        "g": 66,
+        "b": 19,
+        "weight": 0.3549382716049383
+      },
+      {
+        "r": 99,
+        "g": 88,
+        "b": 35,
+        "weight": 0.27314814814814814
+      },
+      {
+        "r": 203,
+        "g": 210,
+        "b": 217,
+        "weight": 0.1708641975308642
+      },
+      {
+        "r": 130,
+        "g": 110,
+        "b": 65,
+        "weight": 0.12037037037037036
+      },
+      {
+        "r": 174,
+        "g": 187,
+        "b": 205,
+        "weight": 0.08067901234567901
+      }
+    ],
+    "camera": {
+      "camera_make": "OLYMPUS CORPORATION",
+      "camera_model": "E-M5MarkIII",
+      "focal_length": "13.0",
+      "shutter_speed": "1/200s",
+      "aperture": "13.0",
+      "iso": "320",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OLYMPUS CORPORATION E-M5MarkIII"
+    },
+    "all_tags": [
+      "earth tones",
+      "muted colors",
+      "people",
+      "other"
+    ]
+  },
+  "38.017558_-107.565661_earth_11_gqm6cc": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007686/38.017558_-107.565661_earth_11_gqm6cc.jpg",
+    "folder": "favorites",
+    "created_at": "2025-10-18T06:56:02",
+    "location": {
+      "lat": 38.017558,
+      "lon": -107.565661
+    },
+    "location_name": "Ouray, Colorado, USA",
+    "subjects": [
+      "earth",
+      "other"
+    ],
+    "colors": [
+      "white dominant",
+      "high saturation"
+    ],
+    "color_palette": [
+      {
+        "r": 1,
+        "g": 112,
+        "b": 175,
+        "weight": 0.36843657817109143
+      },
+      {
+        "r": 57,
+        "g": 140,
+        "b": 188,
+        "weight": 0.19817109144542772
+      },
+      {
+        "r": 136,
+        "g": 131,
+        "b": 127,
+        "weight": 0.17852507374631268
+      },
+      {
+        "r": 111,
+        "g": 97,
+        "b": 82,
+        "weight": 0.1407669616519174
+      },
+      {
+        "r": 157,
+        "g": 164,
+        "b": 172,
+        "weight": 0.11410029498525073
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "45.0",
+      "shutter_speed": "1/800s",
+      "aperture": "11.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "white dominant",
+      "high saturation",
+      "earth",
+      "other"
+    ]
+  },
+  "37.45158252459548_-107.80525763072309_earth_conservation_4_ouup38": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007684/37.45158252459548_-107.80525763072309_earth_conservation_4_ouup38.jpg",
+    "folder": "favorites",
+    "created_at": "2026-04-24T05:14:44Z",
+    "location": {
+      "lat": 37.45158252459548,
+      "lon": -107.80525763072309
+    },
+    "location_name": "Durango, Colorado, USA",
+    "subjects": [
+      "earth",
+      "conservation",
+      "other"
+    ],
+    "colors": [
+      "muted colors",
+      "cool colors"
+    ],
+    "color_palette": [
+      {
+        "r": 25,
+        "g": 26,
+        "b": 26,
+        "weight": 0.2637837837837838
+      },
+      {
+        "r": 40,
+        "g": 50,
+        "b": 59,
+        "weight": 0.2511111111111111
+      },
+      {
+        "r": 80,
+        "g": 95,
+        "b": 121,
+        "weight": 0.19903903903903905
+      },
+      {
+        "r": 51,
+        "g": 75,
+        "b": 101,
+        "weight": 0.16720720720720722
+      },
+      {
+        "r": 73,
+        "g": 69,
+        "b": 77,
+        "weight": 0.11885885885885886
+      }
+    ],
+    "camera": {},
+    "all_tags": [
+      "muted colors",
+      "cool colors",
+      "earth",
+      "conservation",
+      "other"
+    ]
+  },
+  "37.45158252459548_-107.80525763072309_earth_5_enqgeb": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007682/37.45158252459548_-107.80525763072309_earth_5_enqgeb.jpg",
+    "folder": "favorites",
+    "created_at": "2026-01-17T23:50:56",
+    "location": {
+      "lat": 37.45158252459548,
+      "lon": -107.80525763072309
+    },
+    "location_name": "Durango, Colorado, USA",
+    "subjects": [
+      "earth",
+      "other"
+    ],
+    "colors": [
+      "earth tones",
+      "warm colors"
+    ],
+    "color_palette": [
+      {
+        "r": 55,
+        "g": 52,
+        "b": 51,
+        "weight": 0.38761904761904764
+      },
+      {
+        "r": 82,
+        "g": 74,
+        "b": 74,
+        "weight": 0.24898809523809523
+      },
+      {
+        "r": 32,
+        "g": 31,
+        "b": 31,
+        "weight": 0.19172619047619047
+      },
+      {
+        "r": 110,
+        "g": 105,
+        "b": 104,
+        "weight": 0.15273809523809523
+      },
+      {
+        "r": 164,
+        "g": 167,
+        "b": 169,
+        "weight": 0.01892857142857143
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "32.0",
+      "shutter_speed": "1/60s",
+      "aperture": "10.0",
+      "iso": "1000",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "earth tones",
+      "warm colors",
+      "earth",
+      "other"
+    ]
+  },
+  "38.017558_-107.565661_animal_1_mslaso": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007680/38.017558_-107.565661_animal_1_mslaso.jpg",
+    "folder": "favorites",
+    "created_at": "2025-10-18T02:24:00",
+    "location": {
+      "lat": 38.017558,
+      "lon": -107.565661
+    },
+    "location_name": "Ouray, Colorado, USA",
+    "subjects": [
+      "animal",
+      "other"
+    ],
+    "colors": [
+      "grayscale",
+      "black and white"
+    ],
+    "color_palette": [
+      {
+        "r": 11,
+        "g": 11,
+        "b": 11,
+        "weight": 0.2802949852507375
+      },
+      {
+        "r": 80,
+        "g": 80,
+        "b": 80,
+        "weight": 0.2376991150442478
+      },
+      {
+        "r": 47,
+        "g": 47,
+        "b": 47,
+        "weight": 0.2200589970501475
+      },
+      {
+        "r": 119,
+        "g": 119,
+        "b": 119,
+        "weight": 0.15050147492625368
+      },
+      {
+        "r": 160,
+        "g": 160,
+        "b": 160,
+        "weight": 0.11144542772861357
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "45.0",
+      "shutter_speed": "1/4000s",
+      "aperture": "4.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "grayscale",
+      "black and white",
+      "animal",
+      "other"
+    ]
+  },
+  "37.968147_-105.568680_earth_5_nsmsqm": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007677/37.968147_-105.568680_earth_5_nsmsqm.jpg",
+    "folder": "favorites",
+    "created_at": "2026-04-24T05:14:37Z",
+    "location": {
+      "lat": 37.968147,
+      "lon": -105.56868
+    },
+    "location_name": "Westcliffe, Colorado, USA",
+    "subjects": [
+      "earth",
+      "other"
+    ],
+    "colors": [
+      "green dominant",
+      "earth tones"
+    ],
+    "color_palette": [
+      {
+        "r": 49,
+        "g": 55,
+        "b": 34,
+        "weight": 0.27172619047619045
+      },
+      {
+        "r": 21,
+        "g": 29,
+        "b": 24,
+        "weight": 0.2658333333333333
+      },
+      {
+        "r": 7,
+        "g": 143,
+        "b": 222,
+        "weight": 0.25202380952380954
+      },
+      {
+        "r": 79,
+        "g": 83,
+        "b": 59,
+        "weight": 0.14476190476190476
+      },
+      {
+        "r": 127,
+        "g": 117,
+        "b": 97,
+        "weight": 0.06565476190476191
+      }
+    ],
+    "camera": {},
+    "all_tags": [
+      "green dominant",
+      "earth tones",
+      "earth",
+      "other"
+    ]
+  },
+  "38.017558_-107.565661_animal_qcdb22": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007676/38.017558_-107.565661_animal_qcdb22.jpg",
+    "folder": "favorites",
+    "created_at": "2025-10-18T02:25:52",
+    "location": {
+      "lat": 38.017558,
+      "lon": -107.565661
+    },
+    "location_name": "Ouray, Colorado, USA",
+    "subjects": [
+      "animal",
+      "other"
+    ],
+    "colors": [
+      "desaturated",
+      "sepia tone"
+    ],
+    "color_palette": [
+      {
+        "r": 60,
+        "g": 60,
+        "b": 60,
+        "weight": 0.34578171091445425
+      },
+      {
+        "r": 102,
+        "g": 102,
+        "b": 102,
+        "weight": 0.23616519174041298
+      },
+      {
+        "r": 34,
+        "g": 34,
+        "b": 34,
+        "weight": 0.23545722713864306
+      },
+      {
+        "r": 199,
+        "g": 199,
+        "b": 199,
+        "weight": 0.09179941002949853
+      },
+      {
+        "r": 152,
+        "g": 152,
+        "b": 152,
+        "weight": 0.09079646017699115
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "45.0",
+      "shutter_speed": "1/800s",
+      "aperture": "4.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "desaturated",
+      "sepia tone",
+      "animal",
+      "other"
+    ]
+  },
+  "36.25937079847455_-108.25161218675068_earth_chfmnb_5_z6o4xu": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007673/36.25937079847455_-108.25161218675068_earth_chfmnb_5_z6o4xu.jpg",
+    "folder": "favorites",
+    "created_at": "2026-04-24T05:14:33Z",
+    "location": {
+      "lat": 36.25937079847455,
+      "lon": -108.25161218675068
+    },
+    "location_name": "Napi Headquarters, New Mexico, USA",
+    "subjects": [
+      "earth",
+      "other"
+    ],
+    "colors": [
+      "blue dominant",
+      "white dominant"
+    ],
+    "color_palette": [
+      {
+        "r": 52,
+        "g": 116,
+        "b": 170,
+        "weight": 0.3223809523809524
+      },
+      {
+        "r": 29,
+        "g": 93,
+        "b": 144,
+        "weight": 0.31083333333333335
+      },
+      {
+        "r": 78,
+        "g": 146,
+        "b": 204,
+        "weight": 0.21535714285714286
+      },
+      {
+        "r": 178,
+        "g": 175,
+        "b": 168,
+        "weight": 0.11107142857142857
+      },
+      {
+        "r": 51,
+        "g": 48,
+        "b": 46,
+        "weight": 0.040357142857142855
+      }
+    ],
+    "camera": {},
+    "all_tags": [
+      "blue dominant",
+      "white dominant",
+      "earth",
+      "other"
+    ]
+  },
+  "38.838480_-104.883839_people_49_arxvhe": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007671/38.838480_-104.883839_people_49_arxvhe.jpg",
+    "folder": "favorites",
+    "created_at": "2025-12-01T12:31:06",
+    "location": {
+      "lat": 38.83848,
+      "lon": -104.883839
+    },
+    "location_name": "Colorado Springs, Colorado, USA",
+    "subjects": [
+      "people",
+      "other"
+    ],
+    "colors": [
+      "low saturation"
+    ],
+    "color_palette": [
+      {
+        "r": 7,
+        "g": 9,
+        "b": 6,
+        "weight": 0.5293215339233038
+      },
+      {
+        "r": 19,
+        "g": 29,
+        "b": 20,
+        "weight": 0.28938053097345134
+      },
+      {
+        "r": 45,
+        "g": 67,
+        "b": 48,
+        "weight": 0.09663716814159291
+      },
+      {
+        "r": 86,
+        "g": 114,
+        "b": 85,
+        "weight": 0.06808259587020649
+      },
+      {
+        "r": 209,
+        "g": 193,
+        "b": 132,
+        "weight": 0.016578171091445427
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "14.0",
+      "shutter_speed": "1.0s",
+      "aperture": "4.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "low saturation",
+      "people",
+      "other"
+    ]
+  },
+  "36.25937079847455_-108.25161218675068_earth_chfmnb_3_foreoy": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007669/36.25937079847455_-108.25161218675068_earth_chfmnb_3_foreoy.jpg",
+    "folder": "favorites",
+    "created_at": "2026-01-17T04:31:09",
+    "location": {
+      "lat": 36.25937079847455,
+      "lon": -108.25161218675068
+    },
+    "location_name": "Napi Headquarters, New Mexico, USA",
+    "subjects": [
+      "earth",
+      "other"
+    ],
+    "colors": [
+      "earth tones",
+      "white dominant"
+    ],
+    "color_palette": [
+      {
+        "r": 184,
+        "g": 186,
+        "b": 180,
+        "weight": 0.2860766961651917
+      },
+      {
+        "r": 26,
+        "g": 25,
+        "b": 29,
+        "weight": 0.25622418879056047
+      },
+      {
+        "r": 155,
+        "g": 154,
+        "b": 147,
+        "weight": 0.1861946902654867
+      },
+      {
+        "r": 72,
+        "g": 64,
+        "b": 63,
+        "weight": 0.13864306784660768
+      },
+      {
+        "r": 118,
+        "g": 109,
+        "b": 104,
+        "weight": 0.1328613569321534
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "45.0",
+      "shutter_speed": "1/2500s",
+      "aperture": "4.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "earth tones",
+      "white dominant",
+      "earth",
+      "other"
+    ]
+  },
+  "29.0409347131397_-13.728497618532558_animal_conservation_5_glbvz2": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007667/29.0409347131397_-13.728497618532558_animal_conservation_5_glbvz2.jpg",
+    "folder": "favorites",
+    "created_at": "2026-03-17T14:18:12",
+    "location": {
+      "lat": 29.0409347131397,
+      "lon": -13.728497618532558
+    },
+    "location_name": "Tinajo, Spain",
+    "subjects": [
+      "animal",
+      "conservation",
+      "other"
+    ],
+    "colors": [
+      "white dominant",
+      "black dominant"
+    ],
+    "color_palette": [
+      {
+        "r": 76,
+        "g": 70,
+        "b": 58,
+        "weight": 0.5070634920634921
+      },
+      {
+        "r": 32,
+        "g": 29,
+        "b": 22,
+        "weight": 0.2219047619047619
+      },
+      {
+        "r": 112,
+        "g": 107,
+        "b": 99,
+        "weight": 0.15476190476190477
+      },
+      {
+        "r": 153,
+        "g": 153,
+        "b": 155,
+        "weight": 0.09063492063492064
+      },
+      {
+        "r": 212,
+        "g": 218,
+        "b": 228,
+        "weight": 0.025634920634920635
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "42.0",
+      "shutter_speed": "1/1250s",
+      "aperture": "4.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "white dominant",
+      "black dominant",
+      "animal",
+      "conservation",
+      "other"
+    ]
+  },
+  "38.838480_-104.883839_people_48_mkfjir": {
+    "url": "https://res.cloudinary.com/dnimuxnhe/image/upload/v1777007665/38.838480_-104.883839_people_48_mkfjir.jpg",
+    "folder": "favorites",
+    "created_at": "2025-12-01T12:28:45",
+    "location": {
+      "lat": 38.83848,
+      "lon": -104.883839
+    },
+    "location_name": "Colorado Springs, Colorado, USA",
+    "subjects": [
+      "people",
+      "other"
+    ],
+    "colors": [
+      "monochromatic",
+      "desaturated"
+    ],
+    "color_palette": [
+      {
+        "r": 0,
+        "g": 1,
+        "b": 0,
+        "weight": 0.8343362831858407
+      },
+      {
+        "r": 9,
+        "g": 14,
+        "b": 5,
+        "weight": 0.11533923303834809
+      },
+      {
+        "r": 23,
+        "g": 32,
+        "b": 15,
+        "weight": 0.04578171091445428
+      },
+      {
+        "r": 91,
+        "g": 90,
+        "b": 47,
+        "weight": 0.003008849557522124
+      },
+      {
+        "r": 173,
+        "g": 147,
+        "b": 76,
+        "weight": 0.0015339233038348082
+      }
+    ],
+    "camera": {
+      "camera_make": "OM Digital Solutions",
+      "camera_model": "OM-5",
+      "focal_length": "13.0",
+      "shutter_speed": "1/4s",
+      "aperture": "4.0",
+      "iso": "200",
+      "lens": "OLYMPUS M.12-45mm F4.0",
+      "camera": "OM Digital Solutions OM-5"
+    },
+    "all_tags": [
+      "monochromatic",
+      "desaturated",
+      "people",
+      "other"
+    ]
   }
 }
