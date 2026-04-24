@@ -24,6 +24,7 @@ from tqdm import tqdm
 import os
 import sys
 import re
+import time
 from datetime import datetime
 
 # ============================================================================
@@ -330,8 +331,8 @@ def parse_gps_from_filename(public_id):
     """
     filename = public_id.split('/')[-1]
 
-    # Match coordinates: two signed floats separated by underscore, then _digits_
-    match = re.match(r'^(-?\d+\.\d+)_(-?\d+\.\d+)_\d+(?:_(.+))?$', filename)
+    # Match coordinates: two signed floats, optional _digits, then optional _subjects
+    match = re.match(r'^(-?\d+\.\d+)_(-?\d+\.\d+)(?:_\d+)?(?:_(.+))?$', filename)
     if match:
         try:
             lat = float(match.group(1))
@@ -376,40 +377,35 @@ def get_location_and_subjects(public_id, context):
 
 def reverse_geocode(lat, lon):
     """
-    Convert lat/lon to a human-readable location name using OpenStreetMap Nominatim.
+    Convert lat/lon to a human-readable location name using BigDataCloud (no key, no rate limit).
     Returns a string like "San Cristóbal, Ecuador" or "Colorado, USA"
     """
     try:
-        url = f"https://nominatim.openstreetmap.org/reverse?lat={lat}&lon={lon}&format=json&zoom=6"
-        headers = {"User-Agent": "MaxPortfolio/1.0"}
-        response = requests.get(url, headers=headers, timeout=8)
+        url = (
+            f"https://api.bigdatacloud.net/data/reverse-geocode-client"
+            f"?latitude={lat}&longitude={lon}&localityLanguage=en"
+        )
+        response = requests.get(url, timeout=8)
         response.raise_for_status()
         data = response.json()
 
-        address = data.get("address", {})
-
-        # Build a "City/Region, Country" string
         city = (
-            address.get("city") or
-            address.get("town") or
-            address.get("village") or
-            address.get("county") or
-            address.get("state_district") or
-            address.get("state") or
+            data.get("city") or
+            data.get("locality") or
+            data.get("principalSubdivision") or
             ""
         )
-        country = address.get("country", "")
+        country = data.get("countryName", "")
+        country_code = data.get("countryCode", "")
 
-        # Use US state abbreviation style for USA
-        if country == "United States":
-            state = address.get("state", "")
-            country_display = "USA"
+        if country_code == "US":
+            state = data.get("principalSubdivision", "")
             if state and city and city != state:
-                return f"{city}, {state}, {country_display}"
+                return f"{city}, {state}, USA"
             elif state:
-                return f"{state}, {country_display}"
+                return f"{state}, USA"
             else:
-                return country_display
+                return "USA"
         else:
             if city and country:
                 return f"{city}, {country}"
