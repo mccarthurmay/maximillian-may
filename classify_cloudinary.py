@@ -389,26 +389,15 @@ def reverse_geocode(lat, lon):
         response.raise_for_status()
         data = response.json()
 
-        city = (
-            data.get("city") or
-            data.get("locality") or
-            data.get("principalSubdivision") or
-            ""
-        )
+        region = data.get("principalSubdivision", "")
         country = data.get("countryName", "")
         country_code = data.get("countryCode", "")
 
         if country_code == "US":
-            state = data.get("principalSubdivision", "")
-            if state and city and city != state:
-                return f"{city}, {state}, USA"
-            elif state:
-                return f"{state}, USA"
-            else:
-                return "USA"
+            return f"{region}, USA" if region else "USA"
         else:
-            if city and country:
-                return f"{city}, {country}"
+            if region and country:
+                return f"{region}, {country}"
             elif country:
                 return country
             return ""
@@ -584,7 +573,12 @@ def process_all_images(folders=None, force=False):
     print(f"  Processing {len(to_process)} images...")
     print("=" * 60)
 
-    results = dict(existing_tags)  # start with existing
+    if force and folders:
+        # Remove existing entries for the folders being reprocessed
+        fetched_ids = {img["public_id"] for img in images}
+        results = {k: v for k, v in existing_tags.items() if k not in fetched_ids}
+    else:
+        results = dict(existing_tags)  # start with existing
 
     for img_data, existing_entry in tqdm(to_process, desc="Processing images"):
         public_id = img_data["public_id"]
@@ -594,6 +588,16 @@ def process_all_images(folders=None, force=False):
                 results[public_id] = result
         except Exception as e:
             print(f"  Error processing {public_id}: {e}")
+
+    # Remove stale entries (deleted from Cloudinary since last run)
+    all_live_ids = {img["public_id"] for img in images}
+    if folders is None:
+        # Only purge when processing all folders (full run)
+        stale = [pid for pid in results if pid not in all_live_ids]
+        if stale:
+            print(f"\n  Removing {len(stale)} stale entries no longer on Cloudinary...")
+            for pid in stale:
+                del results[pid]
 
     print("\n" + "=" * 60)
     print(f"Total entries in database: {len(results)}")

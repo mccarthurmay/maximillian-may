@@ -98,6 +98,9 @@ function createGridItem(photo, eagerLoad) {
     img.addEventListener('load', () => {
         if (!img.src.startsWith('data:')) item.classList.add('loaded');
     });
+    img.addEventListener('error', () => {
+        item.remove();
+    });
 
     item.addEventListener('click', () => openLightbox(photo));
     item.appendChild(img);

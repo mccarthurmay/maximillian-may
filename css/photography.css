@@ -259,14 +259,6 @@ body > * {
     color: #ffffff;
 }
 
-.filter-pill .pill-icon {
-    font-size: 0.72rem;
-    opacity: 0.5;
-}
-
-.filter-pill.active .pill-icon {
-    opacity: 0.8;
-}
 
 .filter-pill .pill-label {
     font-size: 0.8rem;

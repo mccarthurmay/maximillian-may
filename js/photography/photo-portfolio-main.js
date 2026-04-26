@@ -29,14 +29,20 @@ function getYear(photo) {
     return isNaN(d.getFullYear()) ? null : d.getFullYear();
 }
 
+function getCountry(photo) {
+    if (!photo.location_name) return null;
+    const parts = photo.location_name.split(',');
+    return parts[parts.length - 1].trim() || null;
+}
+
 function populateFilters(photos) {
     const yearCounts = {}, locationCounts = {}, subjectCounts = {};
 
     photos.forEach(photo => {
         const y = getYear(photo);
         if (y) yearCounts[y] = (yearCounts[y] || 0) + 1;
-        const loc = photo.location_name;
-        if (loc) locationCounts[loc] = (locationCounts[loc] || 0) + 1;
+        const country = getCountry(photo);
+        if (country) locationCounts[country] = (locationCounts[country] || 0) + 1;
         (photo.subjects || []).forEach(s => {
             if (s) subjectCounts[s] = (subjectCounts[s] || 0) + 1;
         });
@@ -65,9 +71,9 @@ function selectFilter(key, value, cfg) {
     // Toggle off if already selected
     filterState[key] = filterState[key] === value ? '' : value;
     closeAllDropdowns();
+    applyFilters();
     updatePillState(cfg);
     updateResetVisibility();
-    applyFilters();
 }
 
 function updatePillState(cfg) {
@@ -83,11 +89,14 @@ function updatePillState(cfg) {
         // Truncate long values
         const display = val.length > 16 ? val.slice(0, 14) + '…' : val;
         labelEl.textContent = display;
+        const matchCount = filteredPhotos.length;
         if (!countEl) {
             const badge = document.createElement('span');
             badge.className = 'pill-count';
-            badge.textContent = '1';
+            badge.textContent = matchCount;
             pill.appendChild(badge);
+        } else {
+            countEl.textContent = matchCount;
         }
     } else {
         labelEl.textContent = cfg.label;
@@ -113,7 +122,7 @@ function updateResetVisibility() {
 function applyFilters() {
     filteredPhotos = allPhotos.filter(photo => {
         if (filterState.year     && String(getYear(photo)) !== filterState.year) return false;
-        if (filterState.location && photo.location_name !== filterState.location) return false;
+        if (filterState.location && getCountry(photo) !== filterState.location) return false;
         if (filterState.subject  && !(photo.subjects || []).includes(filterState.subject)) return false;
         return true;
     });

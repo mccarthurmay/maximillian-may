@@ -1,6 +1,7 @@
 import { loadPhotoDatabase, getPhotoURL } from './photo-data.js';
 
 let map;
+let markerCluster;
 let photosByLocation = {};
 
 async function initMap() {
@@ -13,13 +14,25 @@ async function initMap() {
         maxZoom: 17
     }).addTo(map);
 
+    // Cluster group
+    markerCluster = L.markerClusterGroup({
+        maxClusterRadius: 60,
+        iconCreateFunction: () => L.divIcon({
+            className: 'photo-marker cluster-marker',
+            iconSize: [26, 26],
+            iconAnchor: [13, 13]
+        })
+    });
+    map.addLayer(markerCluster);
+
     // Load photos and create markers
     await loadPhotosAndCreateMarkers();
 }
 
 async function loadPhotosAndCreateMarkers() {
     // Load all photos from database
-    const photos = await loadPhotoDatabase();
+    const allPhotos = await loadPhotoDatabase();
+    const photos = allPhotos.filter(p => p.folder !== 'favorites');
 
     // Group photos by location
     photosByLocation = groupPhotosByLocation(photos);
@@ -71,7 +84,8 @@ function createLocationMarker(locationKey, photos) {
     });
 
     // Create marker
-    const marker = L.marker([lat, lon], { icon }).addTo(map);
+    const marker = L.marker([lat, lon], { icon });
+    markerCluster.addLayer(marker);
 
     // Create popup content
     const popupContent = createPopupContent(photos);

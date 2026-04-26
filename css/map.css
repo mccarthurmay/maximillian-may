@@ -8,6 +8,11 @@
     z-index: 0;
 }
 
+/* Dark B&W tile layer */
+.leaflet-tile-pane {
+    filter: grayscale(1) brightness(.75) invert(0);
+}
+
 /* Move zoom controls down to avoid nav overlap */
 .leaflet-top.leaflet-left {
     top: 20px;
@@ -116,6 +121,19 @@
 /* Close button styling - hidden */
 .leaflet-popup-close-button {
     display: none !important;
+}
+
+/* Cluster marker — same style as individual markers, no label */
+.cluster-marker {
+    background-color: #ffffff;
+    border: 2px solid #000000;
+    border-radius: 50%;
+}
+
+/* Hide default markercluster styles */
+.leaflet-cluster-anim .leaflet-marker-icon,
+.leaflet-cluster-anim .leaflet-marker-shadow {
+    transition: transform 0.3s ease-out, opacity 0.3s ease-in;
 }
 
 /* Mobile responsive */
