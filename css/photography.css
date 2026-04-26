@@ -134,10 +134,12 @@ body > * {
     overflow-x: hidden;
     background: var(--bg);
     position: relative;
+    height: 100%;
     color-scheme: dark;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
     -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
 }
 
 #portfolio-view::-webkit-scrollbar {
