@@ -1,4 +1,5 @@
 import { loadPhotoDatabase, getPhotoURL } from './photo-data.js';
+import { populateLightboxInfo } from './photo-portfolio-main.js';
 
 let map;
 let markerCluster;
@@ -176,6 +177,8 @@ function openLightbox(photoData) {
         lightboxImage.classList.add('loaded');
     };
 
+    populateLightboxInfo(photoData);
+
     lightbox.classList.remove('hidden');
     lightbox.classList.add('visible');
 }
@@ -213,6 +216,9 @@ function closeLightbox() {
         lightboxImage.classList.remove('loaded');
         lightboxImage.src = '';
     }
+
+    const infoPanel = document.getElementById('lightbox-info');
+    if (infoPanel) infoPanel.classList.add('hidden');
 }
 
 // Initialize on page load

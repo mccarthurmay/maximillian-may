@@ -1,51 +1,6 @@
 import { getPhotoURL } from './photo-data.js';
 import { populateLightboxInfo } from './photo-portfolio-main.js';
 
-// Randomize color sort direction once per page load
-const COLOR_SORT_ASCENDING = Math.random() < 0.5;
-
-// ============================================================================
-// COLOR SORTING
-// ============================================================================
-
-function rgbToHsl(r, g, b) {
-    r /= 255; g /= 255; b /= 255;
-    const max = Math.max(r, g, b), min = Math.min(r, g, b);
-    let h, s, l = (max + min) / 2;
-
-    if (max === min) {
-        h = s = 0;
-    } else {
-        const d = max - min;
-        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-        switch (max) {
-            case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
-            case g: h = ((b - r) / d + 2) / 6; break;
-            case b: h = ((r - g) / d + 4) / 6; break;
-        }
-    }
-    return { h: h * 360, s, l };
-}
-
-function sortByColor(photos) {
-    return [...photos].sort((a, b) => {
-        const ca = a.colorPalette[0], cb = b.colorPalette[0];
-        const hslA = rgbToHsl(ca.r, ca.g, ca.b);
-        const hslB = rgbToHsl(cb.r, cb.g, cb.b);
-
-        let diff;
-        if (Math.abs(hslA.h - hslB.h) > 5) {
-            diff = hslA.h - hslB.h;
-        } else if (Math.abs(hslA.s - hslB.s) > 0.1) {
-            diff = hslB.s - hslA.s;
-        } else {
-            diff = hslB.l - hslA.l;
-        }
-
-        return COLOR_SORT_ASCENDING ? diff : -diff;
-    });
-}
-
 // ============================================================================
 // LAZY LOAD
 // ============================================================================
@@ -117,7 +72,7 @@ function openLightbox(photo) {
     if (!lightbox || !lightboxImage) return;
 
     lightboxImage.classList.remove('loaded');
-    lightboxImage.src = getPhotoURL(photo.cloudinaryUrl, 'large');
+    lightboxImage.src = getPhotoURL(photo.cloudinaryUrl, 'original');
     lightboxImage.alt = (photo.subjects || []).join(', ');
     lightboxImage.onload = () => lightboxImage.classList.add('loaded');
 
@@ -146,7 +101,11 @@ export function renderGrid(photos) {
         return;
     }
 
-    const sorted = sortByColor(photos);
+    const sorted = [...photos].sort((a, b) => {
+        const da = a.createdAt ? new Date(a.createdAt) : new Date(0);
+        const db = b.createdAt ? new Date(b.createdAt) : new Date(0);
+        return db - da;
+    });
     const columns = 3;
     const cols = [];
 

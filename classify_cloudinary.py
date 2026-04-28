@@ -130,7 +130,7 @@ def fetch_images_from_folder(folder_name):
 def fetch_all_images(folders=None):
     """Fetch all images from given folders (default: portfolio + rugby)"""
     if folders is None:
-        folders = ["portfolio", "rugby"]
+        folders = ["portfolio", "rugby", "favorites"]
 
     print("Fetching images from Cloudinary...")
     all_images = []
@@ -278,6 +278,22 @@ def get_photo_date(image):
         return None
     except:
         return None
+
+def get_date_from_cloudinary_metadata(image_metadata):
+    """Extract date from Cloudinary image_metadata Title or Caption field (e.g. '12/1/2025')."""
+    if not image_metadata:
+        return None
+    for field in ('Title', 'Caption', 'Caption-Abstract'):
+        val = str(image_metadata.get(field, '')).strip()
+        if not val:
+            continue
+        for fmt in ('%m/%d/%Y', '%Y:%m:%d %H:%M:%S', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d'):
+            try:
+                return datetime.strptime(val, fmt).isoformat()
+            except ValueError:
+                continue
+        return val
+    return None
 
 # ============================================================================
 # LOCATION & SUBJECT PARSING
@@ -506,8 +522,6 @@ def process_image(img_data, existing_entry=None):
 
         if need_color:
             photo_date = get_photo_date(image)
-            if photo_date is None:
-                photo_date = img_data.get("created_at", "")
             saturation = calculate_saturation(image)
             color_tags_raw = get_clip_tags(image, COLOR_LABELS, COLOR_TAGS_PER_IMAGE)
             color_tags = filter_bw_tags(color_tags_raw, saturation)
@@ -515,9 +529,14 @@ def process_image(img_data, existing_entry=None):
 
         if need_camera:
             camera_meta = extract_camera_metadata_from_pil(image)
-            # Also grab date from EXIF if we didn't do color pass
             if not need_color and not photo_date:
-                photo_date = get_photo_date(image) or img_data.get("created_at", "")
+                photo_date = get_photo_date(image)
+
+        if not photo_date:
+            if camera_meta:
+                photo_date = img_data.get("created_at", "")
+            else:
+                photo_date = get_date_from_cloudinary_metadata(image_metadata_cloudinary) or ""
     else:
         if not photo_date:
             photo_date = img_data.get("created_at", "")

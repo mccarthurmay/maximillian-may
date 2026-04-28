@@ -33,7 +33,45 @@
     <!-- Photo lightbox -->
     <div id="photo-lightbox" class="hidden">
         <div id="lightbox-backdrop"></div>
-        <img id="lightbox-image" src="" alt="">
+        <div id="lightbox-content">
+            <img id="lightbox-image" src="" alt="">
+            <div id="lightbox-info" class="hidden">
+                <div id="lightbox-info-inner">
+                    <div class="info-row" id="info-location" style="display:none">
+                        <span class="info-label">Location</span>
+                        <span class="info-value" id="info-location-val"></span>
+                    </div>
+                    <div class="info-row" id="info-date" style="display:none">
+                        <span class="info-label">Date</span>
+                        <span class="info-value" id="info-date-val"></span>
+                    </div>
+                    <div class="info-row" id="info-camera" style="display:none">
+                        <span class="info-label">Camera</span>
+                        <span class="info-value" id="info-camera-val"></span>
+                    </div>
+                    <div class="info-row" id="info-lens" style="display:none">
+                        <span class="info-label">Lens</span>
+                        <span class="info-value" id="info-lens-val"></span>
+                    </div>
+                    <div class="info-row" id="info-focal" style="display:none">
+                        <span class="info-label">Focal Length</span>
+                        <span class="info-value" id="info-focal-val"></span>
+                    </div>
+                    <div class="info-row" id="info-aperture" style="display:none">
+                        <span class="info-label">Aperture</span>
+                        <span class="info-value" id="info-aperture-val"></span>
+                    </div>
+                    <div class="info-row" id="info-shutter" style="display:none">
+                        <span class="info-label">Shutter</span>
+                        <span class="info-value" id="info-shutter-val"></span>
+                    </div>
+                    <div class="info-row" id="info-iso" style="display:none">
+                        <span class="info-label">ISO</span>
+                        <span class="info-value" id="info-iso-val"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
         <button id="lightbox-close">×</button>
     </div>
 

@@ -45,5 +45,7 @@ function closeLightbox() {
             lightboxImage.classList.remove('loaded');
             lightboxImage.src = '';
         }
+
+        document.getElementById('lightbox-info')?.classList.add('hidden');
     }
 }

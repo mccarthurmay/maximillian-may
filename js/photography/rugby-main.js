@@ -14,11 +14,8 @@ async function init() {
             return;
         }
 
-        // Randomize photo order for better column balance
-        const shuffledPhotos = [...photos].sort(() => Math.random() - 0.5);
-
-        // Initialize portfolio grid view (disable color sorting to keep random order)
-        initPortfolioView(shuffledPhotos, { sortByColor: false });
+        // Initialize portfolio grid view
+        initPortfolioView(photos);
 
         // Initialize lightbox handlers
         initLightbox();
