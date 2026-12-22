@@ -75,7 +75,9 @@ WEBSITE_DIR = Path(os.environ.get("PHOTO_LABELER_WEBSITE_DIR") or CONFIG.get("we
 LIBRARY_PATH = WEBSITE_DIR / "library.json"
 SITE_DIR = WEBSITE_DIR / "site"
 PHOTOS_DIR = SITE_DIR / "photos"
+HELD_DIR = WEBSITE_DIR / "held"   # private: copies of out-of-gallery photos whose original is gone
 DEFAULT_PROJECT = "maximillian-may-photos"
+DEFAULT_SITE_URL = "https://mccarthurmay.github.io/maximillian-may/photography.html"  # the portfolio (GitHub Pages)
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"}
 SIZES = [640, 1280, 2560]                       # long edge, px
@@ -85,6 +87,42 @@ GALLERIES = ["featured", "all"]                 # shown as "Featured" and "All W
 
 TOKEN = secrets.token_urlsafe(18)
 USER_AGENT = "photo-labeler/1.0 (personal photo tool)"
+
+
+# Home page of the photo host (site/index.html): a plain preview of what's published, so the
+# deploy link doesn't open a 404. It reads tags.json, so it always matches its own publish.
+PREVIEW_PAGE = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Published photos</title>
+<style>
+  body { margin: 0; padding: 24px; background: #16171a; color: #e8e8ea; font: 14px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; } p { color: #9a9ca3; margin: 0 0 18px; }
+  #g { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  a { display: block; color: inherit; text-decoration: none; background: #0f1012; border-radius: 6px; overflow: hidden; }
+  img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #222; }
+  span { display: block; padding: 6px 8px; font-size: 12px; color: #9a9ca3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style></head>
+<body><h1>Published photos</h1><p id="info">Loading…</p><div id="g"></div>
+<script>
+fetch("tags.json", { cache: "no-cache" }).then(r => r.json()).then(d => {
+  const names = { featured: "Featured", all: "All Work" };
+  document.getElementById("info").textContent =
+    `${d.photos.length} photo${d.photos.length === 1 ? "" : "s"} · published ${new Date(d.generated).toLocaleString()}`;
+  for (const p of d.photos) {
+    const a = document.createElement("a");
+    a.href = `${p.path}-2560.webp`; a.target = "_blank";
+    const img = document.createElement("img");
+    img.src = `${p.path}-640.webp`; img.loading = "lazy"; img.alt = "";
+    const cap = document.createElement("span");
+    cap.textContent = [p.galleries.includes("featured") ? "★ Featured" : "All Work", p.place].filter(Boolean).join(" · ");
+    a.append(img, cap);
+    document.getElementById("g").append(a);
+  }
+}).catch(e => { document.getElementById("info").textContent = "Could not load tags.json: " + e; });
+</script></body></html>
+"""
 
 
 def now_iso():
@@ -182,12 +220,20 @@ def read_metadata(path):
     return meta
 
 
-def copy_path(pid, size):
-    return PHOTOS_DIR / f"{pid}-{size}.webp"
+def copy_path(pid, size, folder=None):
+    return (folder or PHOTOS_DIR) / f"{pid}-{size}.webp"
 
 
-def has_copies(pid):
-    return all(copy_path(pid, s).exists() for s in SIZES)
+def has_copies(pid, folder=None):
+    return all(copy_path(pid, s, folder).exists() for s in SIZES)
+
+
+def move_copies(pid, src, dst):
+    """Move a photo's web copies between site/photos (published) and held/ (private).
+    Used when a photo's original is gone, so its copies are the only image left."""
+    dst.mkdir(parents=True, exist_ok=True)
+    for s in SIZES:
+        os.replace(copy_path(pid, s, src), copy_path(pid, s, dst))
 
 
 def delete_copies(pid):
@@ -233,8 +279,9 @@ def make_copies(pid, source):
 def thumb_bytes(pid, source, size):
     """Grid/preview image for the labeler: the web copy if it exists, else a cached JPEG."""
     want = 640 if size <= 640 else 2560
-    if copy_path(pid, want).exists():
-        return copy_path(pid, want).read_bytes(), "image/webp"
+    for folder in (PHOTOS_DIR, HELD_DIR):
+        if copy_path(pid, want, folder).exists():
+            return copy_path(pid, want, folder).read_bytes(), "image/webp"
     cached = THUMB_CACHE / f"{pid}-{size}.jpg"
     if cached.exists():
         return cached.read_bytes(), "image/jpeg"
@@ -370,6 +417,7 @@ class Library:
 
     def __init__(self):
         self.lock = threading.RLock()
+        self.rescan_wanted = False
         self.data = {"version": 1, "sources": [], "photos": {}}
         if LIBRARY_PATH.exists():
             self.data = json.loads(LIBRARY_PATH.read_text(encoding="utf-8"))
@@ -411,9 +459,11 @@ class Library:
         self.scan_async()
 
     def scan_async(self):
-        if self.status["scanning"]:
-            return
-        self.status["scanning"] = True
+        with self.lock:
+            if self.status["scanning"]:
+                self.rescan_wanted = True  # e.g. a folder was removed mid-scan: scan again when this one ends
+                return
+            self.status["scanning"] = True
         threading.Thread(target=self._scan, daemon=True).start()
 
     def _scan(self):
@@ -475,17 +525,31 @@ class Library:
                     self.photos[pid] = entry
 
                 live = set(found)
-                for e in self.photos.values():
+                dropped = 0
+                for pid, e in list(self.photos.items()):
                     e["missing"] = e["source"] not in live
+                    if e["missing"] and not (e.get("location") or e.get("subjects") or e.get("galleries")):
+                        # Gone (folder removed, or file deleted) with no labels: nothing worth keeping.
+                        # Labeled photos stay, marked missing, so their labels survive a move or re-add.
+                        del self.photos[pid]
+                        delete_copies(pid)
+                        for s in SIZES:  # and any held copies
+                            copy_path(pid, s, HELD_DIR).unlink(missing_ok=True)
+                        dropped += 1
                 self.changed()
                 self.status["scan_note"] = (f"{added} new, {moved} moved, {edited} edited"
+                                            + (f", {dropped} unlabeled removed" if dropped else "")
                                             + (f", {dupes} duplicates skipped" if dupes else ""))
             self.sync_copies()
         except Exception as e:
             self.status["scan_note"] = f"Scan failed: {e}"
         finally:
-            self.status["scanning"] = False
+            with self.lock:
+                again, self.rescan_wanted = self.rescan_wanted, False
+                self.status["scanning"] = False
             self.rev += 1
+            if again:
+                self.scan_async()
 
     # ---------------------------------------------------------------- web copies
     def sync_copies(self):
@@ -493,14 +557,24 @@ class Library:
         with self.lock:
             if self.status["copies_pending"] == 0:
                 self.status["copies_done"] = 0  # progress counts restart with each new batch
+            moved = False
             for pid, e in self.photos.items():
                 if e["galleries"]:
-                    if not has_copies(pid) and not e["missing"] and pid not in self.queued:
+                    if not has_copies(pid) and has_copies(pid, HELD_DIR):
+                        move_copies(pid, HELD_DIR, PHOTOS_DIR)  # back in a gallery: publish the kept copies
+                        moved = True
+                    elif not has_copies(pid) and not e["missing"] and pid not in self.queued:
                         self.queued.add(pid)
                         self.status["copies_pending"] += 1
                         self.pool.submit(self._copy_job, pid, e["source"])
                 elif pid not in self.queued:
-                    delete_copies(pid)
+                    if e["missing"] and has_copies(pid):
+                        move_copies(pid, PHOTOS_DIR, HELD_DIR)  # original gone: keep the image, unpublished
+                        moved = True
+                    else:
+                        delete_copies(pid)
+            if moved:
+                self.write_tags()
 
     def _copy_job(self, pid, source):
         try:
@@ -545,8 +619,10 @@ class Library:
             headers = ("/*\n  Access-Control-Allow-Origin: *\n"
                        "/photos/*\n  Cache-Control: public, max-age=31536000, immutable\n"
                        "/tags.json\n  Cache-Control: public, max-age=300\n")
-            if not (SITE_DIR / "_headers").exists() or (SITE_DIR / "_headers").read_text() != headers:
-                atomic_write(SITE_DIR / "_headers", headers)
+            for name, text in (("_headers", headers), ("index.html", PREVIEW_PAGE)):
+                target = SITE_DIR / name
+                if not target.exists() or target.read_text(encoding="utf-8") != text:
+                    atomic_write(target, text)
             return len(out)
 
     # ---------------------------------------------------------------- edits (all undoable)
@@ -664,18 +740,23 @@ class Library:
         with self.lock:
             photos = []
             for pid, e in self.photos.items():
+                if e["missing"] and not (e["galleries"] and has_copies(pid)):
+                    continue  # original gone and not published: hidden (labels kept until the folder is re-added)
                 photos.append({
                     "id": pid, "name": Path(e["source"]).name, "folder": str(Path(e["source"]).parent),
                     "taken": e.get("taken") or "", "width": e["width"], "height": e["height"],
                     "location": e.get("location"), "subjects": e["subjects"], "galleries": e["galleries"],
-                    "cameraGps": e.get("exif_gps"), "missing": e["missing"],
+                    "cameraGps": e.get("exif_gps"), "offline": e["missing"],  # published, original not found
                     "copies": has_copies(pid), "copying": pid in self.queued,
+                    "added": e.get("added") or "", "camera": (e.get("camera") or {}).get("camera", ""),
                 })
             photos.sort(key=lambda p: (p["taken"], p["name"]))
             return {"rev": self.rev, "sources": self.data["sources"], "photos": photos,
                     "subjects": SUBJECTS, "galleries": GALLERIES, "canUndo": bool(self.undo),
                     "undoLabel": self.undo[-1][0] if self.undo else "",
-                    "websiteDir": str(WEBSITE_DIR), "status": self.status}
+                    "websiteDir": str(WEBSITE_DIR), "status": self.status,
+                    "siteUrl": load_config().get("site_url") or DEFAULT_SITE_URL,
+                    "hostUrl": f"https://{load_config().get('cloudflare_project') or DEFAULT_PROJECT}.pages.dev"}
 
 
 LIB = None
@@ -710,12 +791,17 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps(body, ensure_ascii=False).encode("utf-8")
         elif isinstance(body, str):
             body = body.encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "private, max-age=600" if cache else "no-store")
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "private, max-age=600" if cache else "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        except ConnectionError:
+            # The browser cancelled the request (e.g. you arrowed past a photo or scrolled
+            # away before its image arrived). Normal; nothing to do.
+            self.close_connection = True
 
     def do_GET(self):
         if not self._host_ok():
@@ -794,6 +880,15 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"error": "not found"})
 
 
+class QuietServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return  # browser closed the connection early: not an error worth printing
+        super().handle_error(request, client_address)
+
+
 def main():
     global LIB
     WEBSITE_DIR.mkdir(parents=True, exist_ok=True)
@@ -803,7 +898,7 @@ def main():
     LIB.scan_async()
     LIB.write_tags()
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = QuietServer(("127.0.0.1", 0), Handler)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print("Photo labeler running at", url)
     print("Website folder:", WEBSITE_DIR)
