@@ -61,8 +61,8 @@ function openLightbox(photoData) {
     // Remove loaded class to start fade from 0
     lightboxImage.classList.remove('loaded');
 
-    // Load full original quality
-    lightboxImage.src = getPhotoURL(photoData.cloudinaryUrl, 'original');
+    // Load large (capped at 2048px) instead of the full original
+    lightboxImage.src = getPhotoURL(photoData, 'large');
     lightboxImage.alt = photoData.allTags.join(', ');
 
     // Add loaded class when image is fully loaded

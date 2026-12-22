@@ -10,7 +10,7 @@ async function init() {
         const photos = await loadPhotoDatabase('rugby');
 
         if (photos.length === 0) {
-            console.error('No rugby photos found. Run classify_cloudinary.py first!');
+            console.error('No rugby photos found. Publish some from tools/label_photos.py first.');
             return;
         }
 

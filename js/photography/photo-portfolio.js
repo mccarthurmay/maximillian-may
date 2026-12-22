@@ -1,5 +1,5 @@
-import { getPhotoURL } from './photo-data.js';
-import { populateLightboxInfo } from './photo-portfolio-main.js';
+import { getPhotoURL, getPhotoSrcset } from './photo-data.js';
+import { populateLightboxInfo, setLightboxImage } from './photo-lightbox.js';
 
 // ============================================================================
 // LAZY LOAD
@@ -17,6 +17,10 @@ function setupLazyLoadObserver() {
             if (!entry.isIntersecting) return;
             const img = entry.target;
             if (img.dataset.src) {
+                if (img.dataset.srcset) {
+                    img.srcset = img.dataset.srcset;
+                    delete img.dataset.srcset;
+                }
                 img.src = img.dataset.src;
                 delete img.dataset.src;
             }
@@ -42,11 +46,25 @@ function createGridItem(photo, eagerLoad) {
     const img = document.createElement('img');
     img.alt = (photo.subjects || []).join(', ') || photo.location_name || '';
 
+    // Reserve the right height before the image arrives (no layout jumps)
+    // (explicit CSS aspect-ratio, so the 1px placeholder gif doesn't render square)
+    if (photo.hasDimensions) {
+        img.style.aspectRatio = `${photo.width} / ${photo.height}`;
+    }
+    // One column on phones, three columns (max ~520px each) on desktop
+    img.sizes = '(max-width: 768px) 100vw, min(33vw, 520px)';
+    img.decoding = 'async';
+
+    const src = getPhotoURL(photo, 'grid');
+    const srcset = getPhotoSrcset(photo);
+
     if (eagerLoad) {
-        img.src = getPhotoURL(photo.cloudinaryUrl, 'grid');
+        img.srcset = srcset;
+        img.src = src;
         item.classList.add('loaded');
     } else {
-        img.dataset.src = getPhotoURL(photo.cloudinaryUrl, 'grid');
+        img.dataset.srcset = srcset;
+        img.dataset.src = src;
         img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     }
 
@@ -57,7 +75,7 @@ function createGridItem(photo, eagerLoad) {
         item.remove();
     });
 
-    item.addEventListener('click', () => openLightbox(photo));
+    item.addEventListener('click', () => openLightbox(photo, img));
     item.appendChild(img);
     return item;
 }
@@ -66,15 +84,12 @@ function createGridItem(photo, eagerLoad) {
 // LIGHTBOX (inline, portfolio-specific)
 // ============================================================================
 
-function openLightbox(photo) {
+function openLightbox(photo, gridImg) {
     const lightbox = document.getElementById('photo-lightbox');
     const lightboxImage = document.getElementById('lightbox-image');
     if (!lightbox || !lightboxImage) return;
 
-    lightboxImage.classList.remove('loaded');
-    lightboxImage.src = getPhotoURL(photo.cloudinaryUrl, 'original');
-    lightboxImage.alt = (photo.subjects || []).join(', ');
-    lightboxImage.onload = () => lightboxImage.classList.add('loaded');
+    setLightboxImage(lightboxImage, photo, gridImg);
 
     populateLightboxInfo(photo);
 

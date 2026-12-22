@@ -1,5 +1,5 @@
 import { loadPhotoDatabase, getPhotoURL } from './photo-data.js';
-import { populateLightboxInfo } from './photo-portfolio-main.js';
+import { populateLightboxInfo, setLightboxImage } from './photo-lightbox.js';
 
 let map;
 let markerCluster;
@@ -32,8 +32,8 @@ async function initMap() {
 
 async function loadPhotosAndCreateMarkers() {
     // Load all photos from database
-    const allPhotos = await loadPhotoDatabase();
-    const photos = allPhotos.filter(p => p.folder !== 'favorites');
+    // All Work already contains every Featured photo, so nothing is shown twice
+    const photos = await loadPhotoDatabase('all');
 
     // Group photos by location
     photosByLocation = groupPhotosByLocation(photos);
@@ -137,13 +137,14 @@ function createPopupContent(photos) {
         item.className = 'photo-popup-item';
 
         const img = document.createElement('img');
-        img.src = getPhotoURL(photo.cloudinaryUrl, 'medium');
+        img.src = getPhotoURL(photo, 'medium');
+        if (photo.hasDimensions) img.style.aspectRatio = `${photo.width} / ${photo.height}`;
         img.alt = photo.allTags ? photo.allTags.join(', ') : '';
         img.loading = 'lazy';
 
         // Click to open lightbox
         item.addEventListener('click', () => {
-            openLightbox(photo);
+            openLightbox(photo, img);
         });
 
         item.appendChild(img);
@@ -156,7 +157,7 @@ function createPopupContent(photos) {
     return container;
 }
 
-function openLightbox(photoData) {
+function openLightbox(photoData, previewImg = null) {
     const lightbox = document.getElementById('photo-lightbox');
     const lightboxImage = document.getElementById('lightbox-image');
 
@@ -165,17 +166,8 @@ function openLightbox(photoData) {
         return;
     }
 
-    // Remove loaded class to start fade from 0 (portfolio style)
-    lightboxImage.classList.remove('loaded');
-
-    // Load full original quality
-    lightboxImage.src = getPhotoURL(photoData.cloudinaryUrl, 'original');
-    lightboxImage.alt = photoData.allTags ? photoData.allTags.join(', ') : '';
-
-    // Add loaded class when image is fully loaded
-    lightboxImage.onload = () => {
-        lightboxImage.classList.add('loaded');
-    };
+    // Popup image shows instantly; the sharp 2560px copy swaps in when loaded
+    setLightboxImage(lightboxImage, photoData, previewImg);
 
     populateLightboxInfo(photoData);
 

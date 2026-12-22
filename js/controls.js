@@ -210,8 +210,9 @@ export function setupControls(performanceManager) {
                 photoSign.mesh.getWorldPosition(signWorldPos);
                 const distance = camera.position.distanceTo(signWorldPos);
                 if (distance < 3.0) {
-                    window.location.href = 'canvas.html';
-                    console.log('Teleporting to photography world');
+                    // TEMP HIDDEN: canvas page disabled
+                    // window.location.href = 'canvas.html';
+                    // console.log('Teleporting to photography world');
                 }
             }
         }

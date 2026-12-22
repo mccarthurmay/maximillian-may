@@ -63,7 +63,7 @@ export class PhotoLoader {
         this.loadingQueue.add(photoId);
 
         const textureLoader = new THREE.TextureLoader();
-        const url = getPhotoURL(photoData.cloudinaryUrl, 'medium');  // Use medium quality for canvas
+        const url = getPhotoURL(photoData, 'medium');  // Use medium quality for canvas
 
         textureLoader.load(
             url,

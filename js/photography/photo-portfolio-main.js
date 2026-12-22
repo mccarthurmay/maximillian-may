@@ -4,7 +4,7 @@ import { initLightbox } from './photo-lightbox.js';
 
 let allPhotos = [];       // all loaded photos for current view
 let filteredPhotos = [];  // after filters applied
-let currentView = 'grid'; // 'grid' | 'favorites'
+let currentView = null;   // 'featured' | 'all'  (the two galleries)
 
 let lastScrollTop = 0;
 let scrollTimeout;
@@ -30,6 +30,7 @@ function getYear(photo) {
 }
 
 function getCountry(photo) {
+    if (photo.country) return photo.country;
     if (!photo.location_name) return null;
     const parts = photo.location_name.split(',');
     return parts[parts.length - 1].trim() || null;
@@ -61,10 +62,22 @@ function buildDropdown(key, values, counts) {
     values.forEach(v => {
         const item = document.createElement('div');
         item.className = 'filter-dropdown-item' + (filterState[key] === v ? ' selected' : '');
-        item.innerHTML = `<span class="item-label">${v}</span><span class="item-count">${counts[v]}</span>`;
+        item.dataset.value = v;
+        const label = document.createElement('span');
+        label.className = 'item-label';
+        label.textContent = displayValue(key, v);
+        const count = document.createElement('span');
+        count.className = 'item-count';
+        count.textContent = counts[v];
+        item.append(label, count);
         item.addEventListener('click', () => selectFilter(key, v, cfg));
         el.appendChild(item);
     });
+}
+
+// Subjects are stored lowercase ("wildlife"); show them capitalized
+function displayValue(key, v) {
+    return key === 'subject' ? v.charAt(0).toUpperCase() + v.slice(1) : String(v);
 }
 
 function selectFilter(key, value, cfg) {
@@ -87,7 +100,8 @@ function updatePillState(cfg) {
 
     if (val) {
         // Truncate long values
-        const display = val.length > 16 ? val.slice(0, 14) + '…' : val;
+        const shown = displayValue(cfg.key, val);
+        const display = shown.length > 16 ? shown.slice(0, 14) + '…' : shown;
         labelEl.textContent = display;
         const matchCount = filteredPhotos.length;
         if (!countEl) {
@@ -107,7 +121,7 @@ function updatePillState(cfg) {
     const dropdown = document.getElementById(cfg.dropdownId);
     if (dropdown) {
         dropdown.querySelectorAll('.filter-dropdown-item').forEach(item => {
-            item.classList.toggle('selected', item.querySelector('.item-label').textContent === filterState[cfg.key]);
+            item.classList.toggle('selected', item.dataset.value === String(filterState[cfg.key]));
         });
     }
 }
@@ -174,11 +188,12 @@ function initFilters() {
 }
 
 // ============================================================================
-// VIEW SWITCHING (Grid / Favorites)
+// VIEW SWITCHING (Featured / All Work)
+// Featured is the first thing visitors see; All Work lives at photography.html#all
 // ============================================================================
 
 function getViewFromHash() {
-    return window.location.hash === '#favorites' ? 'favorites' : 'grid';
+    return window.location.hash === '#all' ? 'all' : 'featured';
 }
 
 function updateNavActiveState(view) {
@@ -192,16 +207,19 @@ async function switchView(view) {
     currentView = view;
     updateNavActiveState(view);
 
-    const folder = view === 'favorites' ? 'favorites' : 'portfolio';
-
     // Clear grid
     const grid = document.getElementById('portfolio-grid');
     if (grid) grid.innerHTML = '';
 
-    allPhotos = await loadPhotoDatabase(folder);
+    try {
+        allPhotos = await loadPhotoDatabase(view);
+    } catch (error) {
+        console.error(error);
+        allPhotos = [];
+    }
 
     if (allPhotos.length === 0) {
-        if (grid) grid.innerHTML = `<p style="padding:40px;opacity:.5">No photos found in '${folder}' folder.</p>`;
+        if (grid) grid.innerHTML = '<p style="padding:40px;opacity:.5">No photos to show yet.</p>';
         return;
     }
 
@@ -214,52 +232,8 @@ async function switchView(view) {
 // LIGHTBOX INFO PANEL
 // ============================================================================
 
-export function populateLightboxInfo(photo) {
-    const panel = document.getElementById('lightbox-info');
-    if (!panel) return;
-
-    const cam = photo.camera || {};
-
-    function setRow(id, value) {
-        const row = document.getElementById(id);
-        const val = document.getElementById(id + '-val');
-        if (row && val) {
-            if (value) {
-                val.textContent = value;
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        }
-    }
-
-    setRow('info-location', photo.location_name || '');
-    setRow('info-date', formatDate(photo.createdAt));
-    setRow('info-camera', cam.camera || '');
-    setRow('info-lens', cam.lens || '');
-    setRow('info-focal', cam.focal_length ? cam.focal_length + ' mm' : '');
-    setRow('info-aperture', cam.aperture ? 'f/' + cam.aperture : '');
-    setRow('info-shutter', cam.shutter_speed || '');
-    setRow('info-iso', cam.iso ? 'ISO ' + cam.iso : '');
-
-    // Show panel only if at least one field has data
-    const hasData = ['info-location', 'info-date', 'info-camera', 'info-focal',
-                     'info-aperture', 'info-shutter', 'info-iso']
-        .some(id => document.getElementById(id)?.style.display !== 'none');
-
-    panel.classList.toggle('hidden', !hasData);
-}
-
-function formatDate(dateStr) {
-    if (!dateStr) return '';
-    try {
-        const d = new Date(dateStr);
-        if (isNaN(d)) return '';
-        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    } catch {
-        return '';
-    }
-}
+// populateLightboxInfo lives in photo-lightbox.js (shared with the map page)
+export { populateLightboxInfo } from './photo-lightbox.js';
 
 // ============================================================================
 // INERTIA SCROLL
@@ -347,7 +321,8 @@ async function init() {
             a.addEventListener('click', (e) => {
                 e.preventDefault();
                 const view = a.dataset.view;
-                window.location.hash = view === 'favorites' ? 'favorites' : '';
+                if (view === 'all') window.location.hash = 'all';
+                else history.replaceState(null, '', window.location.pathname);
                 switchView(view);
             });
         });

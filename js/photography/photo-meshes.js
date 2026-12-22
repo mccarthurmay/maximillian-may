@@ -60,7 +60,7 @@ export function updatePhotoQuality(mesh, newQuality) {
     if (userData.currentQuality === newQuality) return;
 
     const photoData = userData.photoData;
-    const newTextureURL = getPhotoURL(photoData.cloudinaryUrl, newQuality);
+    const newTextureURL = getPhotoURL(photoData, newQuality);
 
     const textureLoader = new THREE.TextureLoader();
     textureLoader.load(newTextureURL, (newTexture) => {

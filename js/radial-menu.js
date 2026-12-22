@@ -19,9 +19,9 @@ let isMobileDevice = false;
 // Menu configurations for each sign type
 const signMenuConfig = {
     'signphotography': [
-        { label: 'Photo Gallery', action: 'photo-gallery' },
+        // TEMP HIDDEN: { label: 'Photo Gallery', action: 'photo-gallery' },  // canvas page
         { label: 'Photography', action: 'open-portfolio' },
-        { label: 'Rugby Portfolio', action: 'open-rugby' },
+        // TEMP HIDDEN: { label: 'Rugby Portfolio', action: 'open-rugby' },
         { label: 'About Me', action: 'open-about' }
     ],
     'signlinks': [

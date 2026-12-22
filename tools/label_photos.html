@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Library</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --bg: #16171a; --panel: #1f2125; --line: #30333a; --text: #e8e8ea; --muted: #9a9ca3;
+    --accent: #4f8cff; --ok: #3fb97a; --warn: #e0a83a; --bad: #e05a5a; --gold: #f2c14e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { background: #2a2d33; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #4a4e57; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.small { font-size: 12px; padding: 3px 8px; }
+  input[type=text] { width: 100%; background: #121316; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+  input[type=text]:focus { outline: none; border-color: var(--accent); }
+
+  #app { display: grid; grid-template-columns: 1fr 390px; grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; padding: 8px 12px;
+    border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; position: relative; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; background: transparent; }
+  .seg button.on { background: #343842; }
+  .seg .n { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .spacer { flex: 1; }
+  #status { color: var(--muted); font-size: 13px; }
+  #status.busy::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%;
+    border: 2px solid var(--accent); border-right-color: transparent; animation: spin .8s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #folders { position: absolute; top: 100%; left: 12px; z-index: 1600; width: min(640px, 90vw); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+  #folders .src { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  #folders .src span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  #gridwrap { overflow-y: auto; padding: 12px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--tile, 170px), 1fr)); gap: 8px; user-select: none; }
+  .tile { position: relative; background: #0f1012; border-radius: 6px; overflow: hidden; cursor: pointer;
+    outline: 2px solid transparent; outline-offset: -2px; }
+  .tile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #222; }
+  .tile.sel { outline-color: var(--accent); }
+  .tile.sel::after { content: "✓"; position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 13px; display: grid; place-items: center; }
+  .tile.missing { outline-color: var(--bad); }
+  .tile .badges { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(0,0,0,.7); }
+  .badge.feat { color: var(--gold); } .badge.all { color: var(--ok); } .badge.bad { color: var(--bad); } .badge.busy { color: var(--muted); }
+  .tile .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 7px 5px; font-size: 11.5px;
+    background: linear-gradient(transparent, rgba(0,0,0,.88)); }
+  .tile .cap div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile .cap .sub { color: var(--muted); }
+  .tile .cap .none { color: var(--warn); }
+  .daybreak { grid-column: 1 / -1; color: var(--muted); font-size: 12px; padding: 8px 2px 0; border-top: 1px solid var(--line); }
+  .daybreak button { margin-left: 6px; }
+  #empty { color: var(--muted); padding: 40px; text-align: center; line-height: 1.8; }
+
+  aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 16px; }
+  aside h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  #selcount { font-size: 16px; font-weight: 600; }
+  #parsed { min-height: 20px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  #parsed .place { color: var(--text); }
+  #parsed.err { color: var(--bad); }
+  #map { height: 320px; border-radius: 6px; border: 1px solid var(--line); }
+  .locwrap { position: relative; }
+  #suggest { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1200; background: #121316;
+    border: 1px solid var(--line); border-radius: 6px; overflow: hidden; box-shadow: 0 10px 28px rgba(0,0,0,.55); }
+  .sug { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 7px 10px; cursor: pointer; }
+  .sug.hi { background: #263247; }
+  .sug .sn { font-weight: 600; }
+  .sug .sd { grid-column: 1; color: var(--muted); font-size: 12px; }
+  .sug .sk { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 11px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .chip.on { background: #2f4f86; border-color: var(--accent); }
+  .chip.some { background: linear-gradient(90deg, #2f4f86 50%, #2a2d33 50%); border-color: #3d5d93; }
+  .chip .n { font-size: 11px; color: #c9d3e6; margin-left: 4px; }
+  .chip.gal { font-weight: 600; }
+  .chip.gal.feat.on, .chip.gal.feat.some { border-color: var(--gold); }
+
+  #recent { display: flex; flex-direction: column; gap: 4px; }
+  .rec { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; padding: 6px 8px;
+    border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .rec:hover { border-color: #4a4e57; }
+  .rec .nm { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec .co { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hint { color: var(--muted); font-size: 12px; }
+  kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #2a2d33; border: 1px solid var(--line);
+    padding: 8px 14px; border-radius: 8px; display: none; max-width: 70vw; z-index: 3000; }
+  #toast.err { border-color: var(--bad); }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; z-index: 2500; align-items: center; justify-content: center; }
+  .modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; width: min(760px, 92vw); max-height: 85vh; display: flex; flex-direction: column; gap: 10px; }
+  .modal pre { background: #121316; border: 1px solid var(--line); border-radius: 6px; padding: 10px; overflow: auto; font-size: 12px; white-space: pre-wrap; margin: 0; flex: 1; }
+
+  #viewer { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; z-index: 2000; align-items: center; justify-content: center; }
+  #viewer img { max-width: 94vw; max-height: 88vh; }
+  #viewer .vcap { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <strong>Photo Library</strong>
+    <button id="foldersBtn">Folders ▾</button>
+    <span class="seg" id="filter"></span>
+    <label class="hint">Size <input id="tileSize" type="range" min="110" max="320" value="170"></label>
+    <span class="spacer"></span>
+    <span id="status"></span>
+    <button id="undo" disabled>Undo</button>
+    <button id="publish" class="primary">Publish</button>
+
+    <div id="folders" hidden>
+      <div class="row" style="margin-bottom:8px"><strong>Photo folders</strong><span class="spacer"></span>
+        <button id="addFolder" class="small">Add folder…</button>
+        <button id="pasteFolder" class="small">Paste a path…</button>
+        <button id="rescan" class="small">Rescan</button></div>
+      <div id="sourceList"></div>
+      <div class="hint" style="margin-top:8px">Subfolders are included. Originals are never modified. Website folder: <span id="websiteDir"></span></div>
+    </div>
+  </header>
+
+  <div id="gridwrap"><div id="grid"></div><div id="empty" hidden></div></div>
+
+  <aside>
+    <section>
+      <div class="row"><span id="selcount">0 selected</span><span class="spacer"></span>
+        <button id="selAll" class="small">Select all</button><button id="selNone" class="small">None</button></div>
+      <div class="hint" style="margin-top:6px">Click, <kbd>Shift</kbd>-click for a range, <kbd>Ctrl</kbd>-click to add.
+        Double-click to view large. <kbd>Ctrl</kbd>+<kbd>A</kbd> selects all shown.</div>
+    </section>
+
+    <section>
+      <h3>Galleries</h3>
+      <div class="chips" id="galChips"></div>
+      <div class="hint" style="margin-top:4px">Only photos in a gallery are published. Featured photos are always in All Work too.</div>
+    </section>
+
+    <section>
+      <h3>Subjects</h3>
+      <div class="chips" id="subChips"></div>
+      <div class="hint" style="margin-top:4px">Click to add to every selected photo; click again to remove. Half-filled = some have it.</div>
+    </section>
+
+    <section>
+      <h3>Location</h3>
+      <div class="locwrap">
+        <input id="coords" type="text" placeholder="Type a place (Tornio, Finland) or paste coordinates" autocomplete="off" spellcheck="false">
+        <div id="suggest" hidden></div>
+      </div>
+      <div id="parsed"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="apply" class="primary" disabled>Set location</button>
+        <button id="useCamera" disabled title="Use the GPS your camera or phone stored in the photo">Use camera GPS</button>
+        <button id="clearLoc" class="small" disabled>Clear</button>
+      </div>
+    </section>
+
+    <section>
+      <div id="map"></div>
+      <div class="hint" style="margin-top:4px">Click the map or drag the pin to where you were. Works for unnamed places too.</div>
+    </section>
+
+    <section>
+      <div class="row"><h3 style="margin:0">Recent locations</h3><span class="spacer"></span>
+        <button id="resetRecent" class="small">Reset list</button></div>
+      <div id="recent" style="margin-top:6px"></div>
+    </section>
+  </aside>
+</div>
+
+<div id="viewer"><img alt=""><div class="vcap"></div></div>
+<div id="publishModal" class="modal"><div class="box">
+  <div class="row"><strong id="pubTitle">Publish</strong><span class="spacer"></span><button id="pubClose" class="small">Close</button></div>
+  <div id="pubMsg"></div>
+  <pre id="pubLog"></pre>
+</div></div>
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const TOKEN = "__TOKEN__";
+const CARTO_KEY = "__CARTO_KEY__";  // from %LOCALAPPDATA%\photo-labeler\config.json, if present
+const $ = s => document.querySelector(s);
+const GALLERY_NAMES = { featured: "★ Featured", all: "All Work" };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const fmt = n => n.toFixed(4);
+
+let lib = { photos: [], sources: [], subjects: [], galleries: [], rev: -1, status: {} };
+let byId = new Map();
+let shown = [];
+let selected = new Set();   // photo ids
+let anchor = null;
+let filter = "nolocation";
+let pending = null;         // {lat, lon, label, country} chosen in the location box
+let pendingReady = Promise.resolve();
+
+// ---------------------------------------------------------------- server calls
+async function getJSON(path) {
+  const r = await fetch(`${path}${path.includes("?") ? "&" : "?"}t=${TOKEN}`);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+async function post(path, body = {}) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Token": TOKEN }, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.statusText);
+  return d;
+}
+const imgURL = (kind, id) => `/${kind}?id=${encodeURIComponent(id)}&t=${TOKEN}`;
+
+function toast(msg, isErr = false) {
+  const t = $("#toast");
+  t.textContent = msg; t.className = isErr ? "err" : ""; t.style.display = "block";
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.style.display = "none", isErr ? 6000 : 3000);
+}
+
+async function act(path, body) {
+  try {
+    const res = await post(path, body);
+    if (res.message) toast(res.message);
+    await load();
+    return res;
+  } catch (e) { toast(e.message, true); }
+}
+
+// ---------------------------------------------------------------- filters
+const FILTERS = [
+  ["nolocation", "No location", p => !p.location],
+  ["nogallery", "No gallery", p => !p.galleries.length],
+  ["featured", "★ Featured", p => p.galleries.includes("featured")],
+  ["all", "All Work", p => p.galleries.includes("all")],
+  ["everything", "Everything", () => true],
+  ["missing", "Missing files", p => p.missing],
+];
+function renderFilters() {
+  const seg = $("#filter");
+  seg.innerHTML = "";
+  for (const [key, label, fn] of FILTERS) {
+    const n = lib.photos.filter(fn).length;
+    if (key === "missing" && !n) continue;
+    const b = document.createElement("button");
+    b.className = key === filter ? "on" : "";
+    b.innerHTML = `${label}<span class="n">${n}</span>`;
+    b.addEventListener("click", () => { filter = key; renderFilters(); renderGrid(); });
+    seg.appendChild(b);
+  }
+}
+
+// ---------------------------------------------------------------- folders
+$("#foldersBtn").addEventListener("click", () => { $("#folders").hidden = !$("#folders").hidden; });
+function renderSources() {
+  const box = $("#sourceList");
+  box.innerHTML = "";
+  $("#websiteDir").textContent = lib.websiteDir || "";
+  if (!lib.sources.length) { box.innerHTML = `<div class="hint">No folders yet. Add the folder(s) with your original photos.</div>`; return; }
+  for (const src of lib.sources) {
+    const row = document.createElement("div");
+    row.className = "src";
+    const span = document.createElement("span"); span.textContent = src; span.title = src;
+    const n = lib.photos.filter(p => p.folder === src || p.folder.startsWith(src + "\\") || p.folder.startsWith(src + "/")).length;
+    const count = document.createElement("span"); count.className = "hint"; count.style.flex = "0 0 auto"; count.textContent = `${n} photos`;
+    const rm = document.createElement("button"); rm.className = "small"; rm.textContent = "Remove";
+    rm.title = "Stop scanning this folder (labels are kept)";
+    rm.addEventListener("click", () => confirm(`Stop scanning ${src}?\nLabels are kept; photos from it show as missing.`) && act("/api/sources/remove", { path: src }));
+    row.append(span, count, rm);
+    box.appendChild(row);
+  }
+}
+$("#addFolder").addEventListener("click", async () => {
+  toast("Choose a folder in the window that opened…");
+  const res = await act("/api/sources/pick", {});
+  if (res?.folder) toast("Added " + res.folder + ". Scanning…");
+});
+$("#pasteFolder").addEventListener("click", () => {
+  const path = prompt("Folder path (copy it from File Explorer's address bar):");
+  if (path) act("/api/sources/add", { path });
+});
+$("#rescan").addEventListener("click", () => act("/api/rescan", {}));
+$("#tileSize").addEventListener("input", e => $("#grid").style.setProperty("--tile", e.target.value + "px"));
+
+// ---------------------------------------------------------------- grid
+const lazy = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.isIntersecting) { e.target.src = e.target.dataset.src; lazy.unobserve(e.target); }
+}, { root: $("#gridwrap"), rootMargin: "600px" });
+
+function tileCaption(p, el) {
+  el.innerHTML = "";
+  const line1 = document.createElement("div");
+  if (p.location) line1.textContent = p.location.label || `${fmt(p.location.lat)}, ${fmt(p.location.lon)} (unnamed)`;
+  else { line1.className = "none"; line1.textContent = p.cameraGps ? "No location · camera GPS available" : "No location"; }
+  const line2 = document.createElement("div");
+  line2.className = "sub";
+  line2.textContent = p.subjects.length ? p.subjects.map(cap).join(", ") : p.name;
+  el.append(line1, line2);
+}
+
+function renderGrid() {
+  const fn = FILTERS.find(f => f[0] === filter)[2];
+  const grid = $("#grid");
+  const scroll = $("#gridwrap").scrollTop;
+  grid.innerHTML = "";
+  lazy.disconnect();
+  shown = lib.photos.filter(fn);
+  const dayCounts = {};
+  shown.forEach(p => { const d = p.taken.slice(0, 10); dayCounts[d] = (dayCounts[d] || 0) + 1; });
+
+  let lastDay = null;
+  shown.forEach((p, i) => {
+    const day = p.taken.slice(0, 10);
+    if (day !== lastDay) {
+      lastDay = day;
+      const sep = document.createElement("div");
+      sep.className = "daybreak";
+      sep.textContent = `${day ? new Date(day + "T12:00").toDateString() : "No date"} · ${dayCounts[day]} photo${dayCounts[day] > 1 ? "s" : ""}`;
+      const b = document.createElement("button");
+      b.className = "small"; b.textContent = "Select day";
+      b.addEventListener("click", () => { shown.filter(x => x.taken.slice(0, 10) === day).forEach(x => selected.add(x.id)); refreshSelection(); });
+      sep.appendChild(b);
+      grid.appendChild(sep);
+    }
+    const el = document.createElement("div");
+    el.className = "tile" + (selected.has(p.id) ? " sel" : "") + (p.missing ? " missing" : "");
+    el.dataset.id = p.id;
+    el.title = `${p.name}\n${p.folder}`;
+    const img = document.createElement("img");
+    img.dataset.src = imgURL("thumb", p.id) + (p.copies ? "&c=1" : "");
+    img.alt = "";
+    lazy.observe(img);
+    const badges = document.createElement("div");
+    badges.className = "badges";
+    const badge = (cls, text) => { const b = document.createElement("span"); b.className = "badge " + cls; b.textContent = text; badges.appendChild(b); };
+    if (p.galleries.includes("featured")) badge("feat", "★");
+    if (p.galleries.includes("all")) badge("all", "All Work");
+    if (p.copying) badge("busy", "copying…");
+    if (p.missing) badge("bad", "file missing");
+    const capEl = document.createElement("div");
+    capEl.className = "cap";
+    tileCaption(p, capEl);
+    el.append(img, badges, capEl);
+    el.addEventListener("click", ev => onTileClick(ev, p.id, i));
+    el.addEventListener("dblclick", () => openViewer(i));
+    grid.appendChild(el);
+  });
+
+  const empty = $("#empty");
+  empty.hidden = shown.length > 0;
+  if (!lib.sources.length) empty.innerHTML = `No photo folders yet.<br><button id="emptyAdd" class="primary">Add a folder of photos</button>`;
+  else if (!lib.photos.length) empty.textContent = lib.status.scanning ? "Scanning…" : "No photos found in your folders (JPG, PNG, TIFF, WebP).";
+  else if (!shown.length) empty.textContent = { nolocation: "Every photo has a location. 🎉", nogallery: "Every photo is in a gallery." }[filter] || "Nothing here yet.";
+  $("#emptyAdd")?.addEventListener("click", () => $("#addFolder").click());
+  $("#gridwrap").scrollTop = scroll;
+  refreshSelection();
+}
+
+function onTileClick(ev, id, i) {
+  if (ev.shiftKey && anchor !== null) {
+    const a = shown.findIndex(p => p.id === anchor);
+    const [lo, hi] = a < i ? [a, i] : [i, a];
+    if (!(ev.ctrlKey || ev.metaKey)) selected.clear();
+    for (let k = Math.max(lo, 0); k <= hi; k++) selected.add(shown[k].id);
+  } else if (ev.ctrlKey || ev.metaKey) {
+    selected.has(id) ? selected.delete(id) : selected.add(id);
+    anchor = id;
+  } else {
+    if (selected.size === 1 && selected.has(id)) selected.clear(); else { selected.clear(); selected.add(id); }
+    anchor = id;
+  }
+  refreshSelection();
+}
+
+function selectedPhotos() { return [...selected].map(id => byId.get(id)).filter(Boolean); }
+
+function refreshSelection() {
+  const visibleIds = new Set(shown.map(p => p.id));
+  for (const id of [...selected]) if (!visibleIds.has(id)) selected.delete(id);
+  document.querySelectorAll(".tile").forEach(t => t.classList.toggle("sel", selected.has(t.dataset.id)));
+  const sel = selectedPhotos();
+  $("#selcount").textContent = `${sel.length} selected`;
+  renderChips(sel);
+  // If every selected photo shares one location, show it in the box
+  if (sel.length && sel.every(p => p.location) && !$("#coords").matches(":focus")
+      && new Set(sel.map(p => `${fmt(p.location.lat)},${fmt(p.location.lon)}`)).size === 1) {
+    closeSuggestions();
+    setPending({ ...sel[0].location, named: true }, { fillInput: true, pan: true });
+  }
+  updateSelectionMarkers(sel);
+  updateButtons();
+}
+
+function updateButtons() {
+  const sel = selectedPhotos();
+  const n = sel.length;
+  const withGps = sel.filter(p => p.cameraGps).length;
+  $("#apply").disabled = !(n && pending);
+  $("#apply").textContent = n ? `Set location for ${n}` : "Set location";
+  $("#useCamera").disabled = !withGps;
+  $("#useCamera").textContent = withGps ? `Use camera GPS (${withGps})` : "Use camera GPS";
+  $("#clearLoc").disabled = !sel.some(p => p.location);
+  document.querySelectorAll("#recent .rec button").forEach(b => b.disabled = !n);
+}
+
+$("#selAll").addEventListener("click", () => { shown.forEach(p => selected.add(p.id)); refreshSelection(); });
+$("#selNone").addEventListener("click", () => { selected.clear(); refreshSelection(); });
+
+// ---------------------------------------------------------------- galleries + subjects (add/remove on the selection)
+function renderChips(sel) {
+  chipRow($("#galChips"), "galleries", lib.galleries, sel, v => GALLERY_NAMES[v] || v, "gal");
+  chipRow($("#subChips"), "subjects", lib.subjects, sel, cap, "");
+}
+function chipRow(box, field, values, sel, label, extra) {
+  box.innerHTML = "";
+  values.forEach(v => {
+    const have = sel.filter(p => p[field].includes(v)).length;
+    const state = !sel.length || !have ? "" : have === sel.length ? "on" : "some";
+    const b = document.createElement("button");
+    b.className = `chip ${extra} ${v === "featured" ? "feat" : ""} ${state}`;
+    b.textContent = label(v);
+    if (state === "some") { const n = document.createElement("span"); n.className = "n"; n.textContent = `${have}/${sel.length}`; b.appendChild(n); }
+    b.disabled = !sel.length;
+    b.title = state === "on" ? `Remove from all ${sel.length} selected` : `Add to all ${sel.length} selected`;
+    b.addEventListener("click", () => {
+      const ids = sel.map(p => p.id);
+      act("/api/list", state === "on" ? { ids, field, remove: [v] } : { ids, field, add: [v] });
+    });
+    box.appendChild(b);
+  });
+}
+
+// ---------------------------------------------------------------- recent locations (this tab only)
+const RECENT_KEY = "labeler.recent2";
+let recent = JSON.parse(sessionStorage.getItem(RECENT_KEY) || "[]");
+
+function addRecent(loc) {
+  const k = `${fmt(loc.lat)},${fmt(loc.lon)}`;
+  const old = recent.find(r => `${fmt(r.lat)},${fmt(r.lon)}` === k);
+  recent = [{ ...loc, uses: (old?.uses || 0) + 1 }, ...recent.filter(r => r !== old)].slice(0, 30);
+  sessionStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+  renderRecent();
+}
+function renderRecent() {
+  const box = $("#recent");
+  box.innerHTML = "";
+  if (!recent.length) { box.innerHTML = `<div class="hint">Locations you set will appear here for reuse.</div>`; return; }
+  recent.forEach(r => {
+    const el = document.createElement("div");
+    el.className = "rec";
+    el.title = "Click to load into the location box";
+    el.innerHTML = `<div style="min-width:0"><div class="nm"></div><div class="co"></div></div><button class="small" title="Set this location on the selected photos">Apply</button>`;
+    el.querySelector(".nm").textContent = r.label || "(unnamed place)";
+    el.querySelector(".co").textContent = `${fmt(r.lat)}, ${fmt(r.lon)} · used ${r.uses}×`;
+    el.addEventListener("click", () => { closeSuggestions(); setPending({ ...r, named: true }, { pan: true, fillInput: true }); });
+    el.querySelector("button").addEventListener("click", e => { e.stopPropagation(); applyLocation(r); });
+    box.appendChild(el);
+  });
+  updateButtons();
+}
+$("#resetRecent").addEventListener("click", () => {
+  if (!recent.length || confirm("Clear the recent locations list?")) { recent = []; sessionStorage.removeItem(RECENT_KEY); renderRecent(); }
+});
+
+// ---------------------------------------------------------------- location box: a place name OR coordinates
+// Coordinates: "39.7510, -105.2226" · "39.7510 -105.2226" · Google Maps links (…/@39.75,-105.22,15z)
+//              "39.7510° N, 105.2226° W" · 39°45'03.6"N 105°13'21.4"W
+// Anything else is searched as a place name (the server turns names into coordinates).
+function parseCoords(text) {
+  const s = text.trim();
+  if (!s) return null;
+  let m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if (m) return check(+m[1], +m[2]);
+  const dms = [...s.matchAll(/(\d+(?:\.\d+)?)\s*°\s*(?:(\d+(?:\.\d+)?)\s*['′’]\s*)?(?:(\d+(?:\.\d+)?)\s*(?:["″”]|'')\s*)?([NSEW])/gi)];
+  if (dms.length === 2) {
+    const v = dms.map(x => {
+      let d = +x[1] + (+x[2] || 0) / 60 + (+x[3] || 0) / 3600;
+      if (/[SW]/i.test(x[4])) d = -d;
+      return { d, ns: /[NS]/i.test(x[4]) };
+    });
+    const lat = v.find(x => x.ns), lon = v.find(x => !x.ns);
+    if (lat && lon) return check(lat.d, lon.d);
+  }
+  m = s.match(/^(-?\d+(?:\.\d+)?)\s*°?\s*([NS])?\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*°?\s*([EW])?$/i);
+  if (m) {
+    let lat = +m[1], lon = +m[3];
+    if (m[2] && /s/i.test(m[2])) lat = -Math.abs(lat);
+    if (m[4] && /w/i.test(m[4])) lon = -Math.abs(lon);
+    return check(lat, lon);
+  }
+  if (!/[a-z]{2,}/i.test(s) && /\d/.test(s)) return { error: "Couldn't read coordinates. Try: 39.7510, -105.2226" };
+  return { search: true };
+  function check(lat, lon) {
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return { error: "Coordinates out of range" };
+    return { lat, lon };
+  }
+}
+
+let parseSeq = 0;
+// The one place a location gets chosen: a search pick, typed coordinates, the map, or the recent list.
+// When there's no name yet, the server looks one up (it may be "unnamed"); applying waits for it.
+function setPending(loc, { pan = false, fillInput = false } = {}) {
+  const seq = ++parseSeq;
+  pending = { lat: loc.lat, lon: loc.lon, label: loc.label || "", country: loc.country || "" };
+  if (fillInput) $("#coords").value = loc.label || `${fmt(loc.lat)}, ${fmt(loc.lon)}`;
+  const out = $("#parsed");
+  out.className = "";
+  out.innerHTML = `→ ${fmt(loc.lat)}, ${fmt(loc.lon)} · <span class="place"></span>`;
+  const placeEl = out.querySelector(".place");
+  if (loc.named) {
+    placeEl.textContent = loc.label || "(unnamed place)";
+    pendingReady = Promise.resolve();
+  } else {
+    placeEl.textContent = "looking up place…";
+    const target = pending;
+    pendingReady = getJSON(`/api/reverse?lat=${loc.lat}&lon=${loc.lon}`).then(r => {
+      target.label = r.label; target.country = r.country;
+      if (seq === parseSeq) placeEl.textContent = r.label || "(unnamed place)";
+    }).catch(() => { if (seq === parseSeq) placeEl.textContent = "(couldn't look up the name)"; });
+  }
+  showPin(loc.lat, loc.lon, pan);
+  updateButtons();
+}
+function clearPending(msg = "", isErr = false) {
+  pending = null;
+  ++parseSeq;
+  const out = $("#parsed");
+  out.className = isErr ? "err" : "";
+  out.textContent = msg;
+  updateButtons();
+}
+
+// ---- search suggestions
+const suggestBox = $("#suggest");
+let suggestions = [], hi = 0, searchTimer = null, searchSeq = 0, searching = false, autoPick = false;
+
+function renderSuggestions() {
+  suggestBox.innerHTML = "";
+  if (!suggestions.length) { suggestBox.hidden = true; return; }
+  suggestions.forEach((s, i) => {
+    const el = document.createElement("div");
+    el.className = "sug" + (i === hi ? " hi" : "");
+    el.innerHTML = `<div class="sn"></div><div class="sd"></div><span class="sk"></span>`;
+    el.querySelector(".sn").textContent = s.name;
+    el.querySelector(".sd").textContent = s.detail || "";
+    if (s.kind) el.querySelector(".sk").textContent = s.kind; else el.querySelector(".sk").remove();
+    el.addEventListener("mousedown", e => { e.preventDefault(); choose(i); });
+    el.addEventListener("mouseenter", () => { hi = i; suggestBox.querySelectorAll(".sug").forEach((x, j) => x.classList.toggle("hi", j === i)); });
+    suggestBox.appendChild(el);
+  });
+  suggestBox.hidden = false;
+}
+function closeSuggestions() {
+  suggestions = []; suggestBox.hidden = true; clearTimeout(searchTimer); ++searchSeq; searching = false; autoPick = false;
+}
+function choose(i) {
+  const s = suggestions[i];
+  if (!s) return;
+  closeSuggestions();
+  setPending({ lat: s.lat, lon: s.lon, label: s.label, country: s.country, named: true }, { pan: true, fillInput: true });
+}
+function searchPlaces(q) {
+  const seq = ++searchSeq;
+  searching = true;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    const c = map.getCenter();  // prefer matches near where the map is looking, once zoomed into a region
+    const bias = map.getZoom() >= 5 ? `&lat=${c.lat.toFixed(2)}&lon=${c.lng.toFixed(2)}` : "";
+    try {
+      const d = await getJSON(`/api/search?q=${encodeURIComponent(q)}${bias}`);
+      if (seq !== searchSeq) return;
+      searching = false;
+      suggestions = d.results; hi = 0;
+      if (autoPick && suggestions.length) { choose(0); return; }  // Enter/Tab pressed before results arrived
+      autoPick = false;
+      renderSuggestions();
+      if (suggestions.length) clearPending("↑↓ to pick · Enter or Tab to choose");
+      else clearPending("No places found. Add the country, or click the map.", true);
+    } catch (e) {
+      if (seq === searchSeq) { searching = false; autoPick = false; clearPending("Search failed: " + e.message, true); }
+    }
+  }, 250);
+}
+function onCoordsInput() {
+  const text = $("#coords").value;
+  const res = parseCoords(text);
+  autoPick = false;
+  if (!res) { closeSuggestions(); clearPending(); return; }
+  if (res.error) { closeSuggestions(); clearPending(res.error, true); return; }
+  if (res.search) {
+    if (text.trim().length < 2) { closeSuggestions(); clearPending(); return; }
+    clearPending("Searching…");
+    searchPlaces(text.trim());
+    return;
+  }
+  closeSuggestions();
+  setPending(res, { pan: true });
+}
+$("#coords").addEventListener("input", onCoordsInput);
+$("#coords").addEventListener("keydown", e => {
+  const open = !suggestBox.hidden && suggestions.length > 0;
+  if (open && e.key === "ArrowDown") { e.preventDefault(); hi = (hi + 1) % suggestions.length; renderSuggestions(); }
+  else if (open && e.key === "ArrowUp") { e.preventDefault(); hi = (hi - 1 + suggestions.length) % suggestions.length; renderSuggestions(); }
+  else if (open && (e.key === "Enter" || e.key === "Tab")) { e.preventDefault(); choose(hi); }
+  else if (open && e.key === "Escape") { e.preventDefault(); closeSuggestions(); clearPending(); }
+  else if ((e.key === "Enter" || e.key === "Tab") && searching) { e.preventDefault(); autoPick = true; }
+  else if (e.key === "Enter" && pending) { e.preventDefault(); applyLocation(pending); }
+});
+$("#coords").addEventListener("blur", () => setTimeout(() => { suggestBox.hidden = true; }, 120));
+$("#coords").addEventListener("focus", () => { if (suggestions.length) suggestBox.hidden = false; });
+
+async function applyLocation(loc) {
+  const ids = [...selected];
+  if (!ids.length) return toast("Select some photos first", true);
+  if (loc === pending) await pendingReady;  // wait for the place name if it's still being looked up
+  const location = { lat: loc.lat, lon: loc.lon, label: loc.label || "", country: loc.country || "" };
+  const res = await act("/api/location", { ids, location });
+  if (res) addRecent(location);
+}
+$("#apply").addEventListener("click", () => pending && applyLocation(pending));
+$("#useCamera").addEventListener("click", () => {
+  toast("Looking up place names for the camera GPS…");
+  act("/api/camera-gps", { ids: [...selected] });
+});
+$("#clearLoc").addEventListener("click", () => {
+  const n = selectedPhotos().filter(p => p.location).length;
+  if (confirm(`Remove the location from ${n} photo${n === 1 ? "" : "s"}?`)) act("/api/location", { ids: [...selected], location: null });
+});
+
+// ---------------------------------------------------------------- map (click, or drag the pin)
+const map = L.map("map", { worldCopyJump: true }).setView([20, 0], 1);
+const esri = (service, attribution) => L.tileLayer(
+  `https://server.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution });
+const baseLayers = {
+  Map: esri("World_Street_Map", "Tiles © Esri"),
+  Topo: esri("World_Topo_Map", "Tiles © Esri"),
+  Satellite: esri("World_Imagery", "Imagery © Esri"),
+};
+if (CARTO_KEY) {
+  baseLayers.CARTO = L.tileLayer(
+    `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(CARTO_KEY)}`,
+    { maxZoom: 19, subdomains: "abcd", attribution: "© OpenStreetMap contributors, © CARTO" });
+}
+baseLayers.Map.addTo(map);
+L.control.layers(baseLayers, null, { position: "topright" }).addTo(map);
+let pin = null;
+const photoMarkers = L.layerGroup().addTo(map);
+
+function showPin(lat, lon, pan) {
+  if (!pin) {
+    pin = L.marker([lat, lon], { draggable: true, autoPan: true }).addTo(map);
+    pin.bindTooltip("Drag me to where you were", { direction: "top", offset: [-15, -12] });
+    pin.on("dragend", () => { const ll = pin.getLatLng().wrap(); fromMap(ll.lat, ll.lng); });
+  } else pin.setLatLng([lat, lon]);
+  if (pan) map.setView([lat, lon], Math.max(map.getZoom(), 11));
+}
+function fromMap(lat, lon) {
+  closeSuggestions();
+  setPending({ lat: +lat.toFixed(5), lon: +lon.toFixed(5) }, { fillInput: true });
+}
+map.on("click", e => { const ll = e.latlng.wrap(); fromMap(ll.lat, ll.lng); });
+
+function updateSelectionMarkers(sel) {
+  photoMarkers.clearLayers();
+  const pts = new Map();
+  for (const p of sel) if (p.location) pts.set(`${fmt(p.location.lat)},${fmt(p.location.lon)}`, [p.location.lat, p.location.lon]);
+  for (const ll of pts.values()) L.circleMarker(ll, { radius: 6, color: "#3fb97a", weight: 2, fillOpacity: .5 }).addTo(photoMarkers);
+}
+
+// ---------------------------------------------------------------- viewer
+let viewIndex = -1;
+function openViewer(i) {
+  const p = shown[i];
+  if (!p) return;
+  viewIndex = i;
+  $("#viewer img").src = imgURL("full", p.id);
+  $("#viewer .vcap").textContent = `${p.name} · ${p.location?.label || "no location"} · ${i + 1} / ${shown.length} · ←/→ move, Space select, Esc close`;
+  $("#viewer").style.display = "flex";
+}
+function closeViewer() { $("#viewer").style.display = "none"; viewIndex = -1; }
+$("#viewer").addEventListener("click", closeViewer);
+
+document.addEventListener("keydown", e => {
+  if (viewIndex >= 0) {
+    if (e.key === "Escape") closeViewer();
+    else if (e.key === "ArrowRight") openViewer(Math.min(viewIndex + 1, shown.length - 1));
+    else if (e.key === "ArrowLeft") openViewer(Math.max(viewIndex - 1, 0));
+    else if (e.key === " ") { e.preventDefault(); const id = shown[viewIndex].id; selected.has(id) ? selected.delete(id) : selected.add(id); refreshSelection(); }
+    return;
+  }
+  if (e.target.tagName === "INPUT") return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "a") { e.preventDefault(); shown.forEach(p => selected.add(p.id)); refreshSelection(); }
+  if (e.key === "Escape") { selected.clear(); refreshSelection(); $("#folders").hidden = true; }
+});
+
+// ---------------------------------------------------------------- undo, publish, status
+$("#undo").addEventListener("click", () => act("/api/undo", {}));
+
+$("#publish").addEventListener("click", async () => {
+  const live = lib.photos.filter(p => p.galleries.length).length;
+  if (!confirm(`Publish ${live} photo${live === 1 ? "" : "s"} (everything in Featured / All Work) to Cloudflare Pages?`)) return;
+  try { await post("/api/publish"); lib.status.publishing = true; showPublish(); } catch (e) { toast(e.message, true); }
+});
+$("#pubClose").addEventListener("click", () => $("#publishModal").style.display = "none");
+function showPublish() { $("#publishModal").style.display = "flex"; renderPublish(lib.status); }
+function renderPublish(st) {
+  $("#pubTitle").textContent = st.publishing ? "Publishing…" : st.publish_ok ? "Published ✓" : st.publish_ok === false ? "Publish failed" : "Publish";
+  $("#pubMsg").innerHTML = "";
+  if (st.publish_ok && st.publish_url) {
+    const a = document.createElement("a"); a.href = st.publish_url; a.target = "_blank"; a.textContent = st.publish_url;
+    a.style.color = "var(--accent)";
+    $("#pubMsg").append("Live at ", a);
+  }
+  $("#pubLog").textContent = st.publish_log || "";
+}
+
+function renderStatus(st) {
+  lib.status = st;
+  const el = $("#status");
+  let text = "", busy = false;
+  if (st.scanning) { busy = true; text = st.scan_total ? `${st.scan_note} ${st.scan_done}/${st.scan_total}` : st.scan_note; }
+  else if (st.copies_pending) { busy = true; text = `Making web copies ${st.copies_done}/${st.copies_done + st.copies_pending}`; }
+  else if (st.publishing) { busy = true; text = "Publishing…"; }
+  else {
+    const live = lib.photos.filter(p => p.galleries.length).length;
+    text = `${lib.photos.length} photos · ${live} in galleries` + (st.scan_note ? ` · last scan: ${st.scan_note}` : "");
+  }
+  if (st.copy_errors?.length) text += ` · ⚠ ${st.copy_errors.length} error(s)`;
+  el.textContent = text;
+  el.title = (st.copy_errors || []).slice(-10).join("\n");
+  el.classList.toggle("busy", busy);
+  $("#publish").disabled = st.publishing || st.copies_pending > 0 || st.scanning;
+  if ($("#publishModal").style.display === "flex") renderPublish(st);
+}
+
+// ---------------------------------------------------------------- load + live updates
+async function load() {
+  try {
+    lib = await getJSON("/api/library");
+    byId = new Map(lib.photos.map(p => [p.id, p]));
+    $("#undo").disabled = !lib.canUndo;
+    $("#undo").textContent = lib.canUndo ? `Undo ${lib.undoLabel}` : "Undo";
+    renderFilters();
+    renderSources();
+    renderGrid();
+    renderStatus(lib.status);
+    if (!lib.sources.length) $("#folders").hidden = false;
+  } catch (e) { toast(e.message, true); }
+}
+
+async function poll() {
+  try {
+    const s = await getJSON("/api/status");
+    if (s.rev !== lib.rev) await load(); else renderStatus(s.status);
+  } catch { /* server stopped */ }
+  setTimeout(poll, 1500);
+}
+
+renderRecent();
+load().then(poll);
+</script>
+</body>
+</html>

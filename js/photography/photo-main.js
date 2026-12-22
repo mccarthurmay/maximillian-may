@@ -21,7 +21,7 @@ async function init() {
         const photos = await loadPhotoDatabase();
 
         if (photos.length === 0) {
-            console.error('No photos found. Run classify_cloudinary.py first!');
+            console.error('No photos found. Publish some from tools/label_photos.py first.');
             return;
         }
 
