@@ -135,7 +135,16 @@ def atomic_write(path, data):
     if isinstance(data, str):
         data = data.encode("utf-8")
     tmp.write_bytes(data)
-    os.replace(tmp, path)
+    # Nextcloud (or antivirus) can hold the file open for a moment while syncing it, and
+    # Windows then refuses the replace (WinError 5 / 32). Wait a little and try again.
+    for attempt in range(8):  # up to ~2 s
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == 7:
+                raise
+            time.sleep(0.25)
 
 
 # ============================================================================
@@ -418,6 +427,7 @@ class Library:
     def __init__(self):
         self.lock = threading.RLock()
         self.rescan_wanted = False
+        self.save_retry = None
         self.data = {"version": 1, "sources": [], "photos": {}}
         if LIBRARY_PATH.exists():
             self.data = json.loads(LIBRARY_PATH.read_text(encoding="utf-8"))
@@ -437,9 +447,28 @@ class Library:
         """Save library.json (and tags.json) after a change."""
         self.rev += 1
         self.data["updated"] = now_iso()
-        atomic_write(LIBRARY_PATH, json.dumps(self.data, indent=1, ensure_ascii=False))
+        self.save()
         if tags:
             self.write_tags()
+
+    def save(self):
+        """Write library.json. If the file stays locked, keep the change in memory and retry shortly."""
+        with self.lock:
+            try:
+                atomic_write(LIBRARY_PATH, json.dumps(self.data, indent=1, ensure_ascii=False))
+                if self.status.get("save_error"):
+                    print("library.json saved.")
+                self.status["save_error"] = ""
+            except OSError as e:
+                self.status["save_error"] = f"Couldn't save library.json yet ({e.strerror or e}); retrying…"
+                print(self.status["save_error"])
+                if not self.save_retry:
+                    def retry():
+                        self.save_retry = None
+                        self.save()
+                    self.save_retry = threading.Timer(3, retry)
+                    self.save_retry.daemon = True
+                    self.save_retry.start()
 
     # ---------------------------------------------------------------- scanning
     def add_source(self, folder):
@@ -907,6 +936,12 @@ def main():
     try:
         server.serve_forever()
     except KeyboardInterrupt:
+        if LIB.status.get("save_error"):
+            print("\nSaving library.json before stopping…")
+            LIB.save()
+            if LIB.status.get("save_error"):
+                print("Still couldn't save library.json. Pause Nextcloud sync and start the labeler again;"
+                      " your last few changes may need redoing.")
         print("\nStopped.")
 
 

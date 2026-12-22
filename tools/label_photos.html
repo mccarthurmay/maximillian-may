@@ -360,8 +360,8 @@ function renderSources() {
     const n = lib.photos.filter(p => p.folder === src || p.folder.startsWith(src + "\\") || p.folder.startsWith(src + "/")).length;
     const count = document.createElement("span"); count.className = "hint"; count.style.flex = "0 0 auto"; count.textContent = `${n} photos`;
     const rm = document.createElement("button"); rm.className = "small"; rm.textContent = "Remove";
-    rm.title = "Stop scanning this folder (labels are kept)";
-    rm.addEventListener("click", () => confirm(`Stop scanning ${src}?\nIts photos leave the list. Published photos stay (their web copies are safe), and labels are kept if you add the folder again.`) && act("/api/sources/remove", { path: src }));
+    rm.title = "Stop scanning this folder. Published photos stay; labels come back if you add it again.";
+    rm.addEventListener("click", async () => { await act("/api/sources/remove", { path: src }); toast(`Removed ${src}. Add it again any time; labels are kept.`); });
     row.append(span, count, rm);
     box.appendChild(row);
   }
@@ -881,6 +881,7 @@ function renderStatus(st) {
     text = `${lib.photos.length} photos · ${live} in galleries` + (st.scan_note ? ` · last scan: ${st.scan_note}` : "");
   }
   if (st.copy_errors?.length) text += ` · ⚠ ${st.copy_errors.length} error(s)`;
+  if (st.save_error) text = `⚠ ${st.save_error} · ` + text;
   el.textContent = text;
   el.title = (st.copy_errors || []).slice(-10).join("\n");
   el.classList.toggle("busy", busy);
