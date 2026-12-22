@@ -28,7 +28,7 @@ function setupLazyLoadObserver() {
         });
     }, {
         root: portfolioView,
-        rootMargin: '200px',   // preload slightly before visible
+        rootMargin: '1200px 0px',   // start loading well before photos scroll into view
         threshold: 0
     });
 

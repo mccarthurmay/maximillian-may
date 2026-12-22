@@ -243,26 +243,47 @@ function initInertiaScroll() {
     const view = document.getElementById('portfolio-view');
     if (!view) return;
 
-    const EASE = 0.07;
+    // Feel of the trailing scroll — the two knobs to tune:
+    const EASE = 0.05;        // share of the remaining distance covered per frame. Lower = longer, floatier slide (was 0.07)
+    const WHEEL_GAIN = 1.4;   // how far each wheel notch throws the page. Higher = more carry (was 1)
     let target = 0;
     let current = 0;
 
     // Intercept wheel — accumulate target, prevent native scroll
     view.addEventListener('wheel', (e) => {
         e.preventDefault();
-        target += e.deltaY;
+        target += e.deltaY * WHEEL_GAIN;
         // Clamp to scrollable range
         const max = view.scrollHeight - view.clientHeight;
         target = Math.max(0, Math.min(target, max));
     }, { passive: false });
 
-    function tick() {
-        current += (target - current) * EASE;
+    // Slowest the glide moves before stopping (px per 60 Hz frame). Without a floor, the end of the
+    // glide crawls below a pixel per frame and the page visibly steps 1px at a time, which looks like lag.
+    const MIN_SPEED = 1;
+    let last = performance.now();
 
-        // Snap when close enough to avoid infinite micro-updates
-        if (Math.abs(target - current) < 0.2) current = target;
+    function tick(now) {
+        // Time-based, so the glide feels the same at 60/120/144 Hz and a slow frame doesn't hitch
+        const frames = Math.max(0, Math.min((now - last) / (1000 / 60), 6));
+        last = now;
+        if (current !== target) {
+            const remaining = target - current;
+            let step = remaining * (1 - Math.pow(1 - EASE, frames));
+            const floor = MIN_SPEED * frames;
+            if (Math.abs(step) < floor) step = Math.sign(remaining) * Math.min(Math.abs(remaining), floor);
+            current += step;
 
-        view.scrollTop = current;
+            // Snap when close enough to avoid infinite micro-updates
+            if (Math.abs(target - current) < 0.2) current = target;
+
+            view.scrollTop = current;
+        } else if (Math.abs(view.scrollTop - current) > 1) {
+            // Settled, and the page was moved another way (scrollbar drag, keyboard):
+            // follow it, so the next wheel turn glides from there instead of snapping back
+            target = current = view.scrollTop;
+        }
+        // While settled nothing is written, so idle frames cost (almost) nothing
         requestAnimationFrame(tick);
     }
 
