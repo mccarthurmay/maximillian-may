@@ -547,6 +547,8 @@ class Library:
                         old = self.photos.pop(old_pid)
                         for k in ("location", "subjects", "galleries", "added"):
                             entry[k] = old.get(k, entry[k])
+                        if old.get("date_manual") and not entry["taken"]:
+                            entry["taken"], entry["date_manual"] = old["taken"], True  # keep a date set by hand
                         delete_copies(old_pid)
                         edited += 1
                     else:
@@ -656,7 +658,7 @@ class Library:
 
     # ---------------------------------------------------------------- edits (all undoable)
     def _remember(self, ids, fields, description):
-        snap = {pid: {f: copy.deepcopy(self.photos[pid][f]) for f in fields} for pid in ids}
+        snap = {pid: {f: copy.deepcopy(self.photos[pid].get(f)) for f in fields} for pid in ids}
         self.undo.append((description, snap))
         del self.undo[:-100]
 
@@ -701,6 +703,31 @@ class Library:
         if field == "galleries":
             self.sync_copies()
         return len(ids)
+
+    def set_date(self, ids, date):
+        """Give a date to photos the camera didn't date (or change/clear one set here before).
+        Camera dates are never touched. date is "YYYY-MM-DD", or None to clear."""
+        if date is not None:
+            try:
+                day = datetime.strptime(date, "%Y-%m-%d")
+            except ValueError:
+                raise ValueError("date must look like 2024-06-30")
+            if not (1900 <= day.year <= datetime.now().year + 1):
+                raise ValueError("that date looks wrong")
+        with self.lock:
+            ids = self._ids(ids)
+            todo = [pid for pid in ids if not self.photos[pid].get("taken") or self.photos[pid].get("date_manual")]
+            if date is None:
+                todo = [pid for pid in todo if self.photos[pid].get("date_manual")]
+            self._remember(todo, ["taken", "date_manual"], "date" if date else "clear date")
+            for pid in todo:
+                e = self.photos[pid]
+                if date is None:
+                    e["taken"], e["date_manual"] = None, False
+                else:
+                    e["taken"], e["date_manual"] = f"{date}T12:00:00", True  # noon: no time zone day-slip
+            self.changed()
+        return len(todo), len(ids) - len(todo)
 
     def use_camera_gps(self, ids):
         with self.lock:
@@ -775,7 +802,7 @@ class Library:
                     "id": pid, "name": Path(e["source"]).name, "folder": str(Path(e["source"]).parent),
                     "taken": e.get("taken") or "", "width": e["width"], "height": e["height"],
                     "location": e.get("location"), "subjects": e["subjects"], "galleries": e["galleries"],
-                    "cameraGps": e.get("exif_gps"), "offline": e["missing"],  # published, original not found
+                    "cameraGps": e.get("exif_gps"), "offline": e["missing"], "dateManual": bool(e.get("date_manual")),  # published, original not found
                     "copies": has_copies(pid), "copying": pid in self.queued,
                     "added": e.get("added") or "", "camera": (e.get("camera") or {}).get("camera", ""),
                 })
@@ -892,6 +919,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/list":
                 n = LIB.edit_list(b["ids"], b["field"], b.get("add", []), b.get("remove", []))
                 return self._send(200, {"message": f"Updated {b['field']} on {n} photo{'s' * (n != 1)}"})
+            if path == "/api/date":
+                done, skipped = LIB.set_date(b["ids"], b.get("date") or None)
+                verb = "Dated" if b.get("date") else "Cleared the date on"
+                msg = f"{verb} {done} photo{'s' * (done != 1)}"
+                if skipped:
+                    msg += f" ({skipped} already had a camera date)" if b.get("date") else f" ({skipped} had no date set here)"
+                return self._send(200, {"message": msg})
             if path == "/api/camera-gps":
                 done, skipped = LIB.use_camera_gps(b["ids"])
                 msg = f"Used camera GPS on {done} photo{'s' * (done != 1)}"

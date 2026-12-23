@@ -21,6 +21,8 @@
   button.small { font-size: 12px; padding: 3px 8px; }
   input[type=text] { width: 100%; background: #121316; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
   input[type=text]:focus { outline: none; border-color: var(--accent); }
+  input[type=date] { background: #121316; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; color-scheme: dark; }
+  input[type=date]:focus { outline: none; border-color: var(--accent); }
   select { font: inherit; color: var(--text); background: #2a2d33; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; cursor: pointer; }
   select:focus { outline: none; border-color: var(--accent); }
 
@@ -186,6 +188,16 @@
     </section>
 
     <section>
+      <h3>Date</h3>
+      <div class="row">
+        <input id="dateInput" type="date">
+        <button id="setDate" disabled>Set date</button>
+        <button id="clearDate" class="small" disabled>Clear</button>
+      </div>
+      <div class="hint" id="dateHint" style="margin-top:4px"></div>
+    </section>
+
+    <section>
       <h3>Location</h3>
       <div class="locwrap">
         <input id="coords" type="text" placeholder="Type a place (Tornio, Finland) or paste coordinates" autocomplete="off" spellcheck="false">
@@ -274,6 +286,7 @@ const FILTERS = [
   ["nogallery", "No gallery", p => !p.galleries.length],
   ["featured", "★ Featured", p => p.galleries.includes("featured")],
   ["all", "All Work", p => p.galleries.includes("all")],
+  ["nodate", "No date", p => !p.taken],
   ["everything", "Everything", () => true],
 ];
 function renderFilters() {
@@ -281,6 +294,7 @@ function renderFilters() {
   seg.innerHTML = "";
   for (const [key, label, fn] of FILTERS) {
     const n = lib.photos.filter(fn).length;
+    if (key === "nodate" && !n && filter !== key) continue;  // only shown while some photos lack a date
     const b = document.createElement("button");
     b.className = key === filter ? "on" : "";
     b.innerHTML = `${label}<span class="n">${n}</span>`;
@@ -424,7 +438,7 @@ function renderGrid() {
     const el = document.createElement("div");
     el.className = "tile" + (selected.has(p.id) ? " sel" : "");
     el.dataset.id = p.id;
-    el.title = `${p.name}\n${p.folder}` + (p.offline ? "\nOriginal not found (folder removed). Shown from its published copy." : "");
+    el.title = `${p.name}\n${p.folder}` + (p.dateManual ? `\nDate set by hand: ${p.taken.slice(0, 10)}` : "") + (p.offline ? "\nOriginal not found (folder removed). Shown from its published copy." : "");
     const img = document.createElement("img");
     img.dataset.src = imgURL("thumb", p.id) + (p.copies ? "&c=1" : "");
     img.alt = "";
@@ -505,10 +519,26 @@ function updateButtons() {
   $("#useCamera").disabled = !withGps;
   $("#useCamera").textContent = withGps ? `Use camera GPS (${withGps})` : "Use camera GPS";
   $("#clearLoc").disabled = !sel.some(p => p.location);
+  // Date: only photos without a camera date can be dated (or re-dated if the date was set here)
+  const datable = sel.filter(p => !p.taken || p.dateManual);
+  const manual = sel.filter(p => p.dateManual);
+  $("#setDate").disabled = !(datable.length && $("#dateInput").value);
+  $("#setDate").textContent = datable.length ? `Set date for ${datable.length}` : "Set date";
+  $("#clearDate").disabled = !manual.length;
+  $("#dateHint").textContent = !n ? "Select photos. Only ones without a camera date can be given one."
+    : !datable.length ? "All selected photos have a camera date."
+    : datable.length < n ? `${n - datable.length} selected already have a camera date and won't change.`
+    : manual.length ? "Some of these have a date you set; setting a new one replaces it." : "";
+  if (manual.length && !$("#dateInput").matches(":focus") && new Set(manual.map(p => p.taken.slice(0, 10))).size === 1
+      && manual.length === datable.length) $("#dateInput").value = manual[0].taken.slice(0, 10);
   document.querySelectorAll("#recent .rec button").forEach(b => b.disabled = !n);
 }
 
 $("#selAll").addEventListener("click", () => { shown.forEach(p => selected.add(p.id)); refreshSelection(); });
+$("#dateInput").addEventListener("input", updateButtons);
+$("#dateInput").addEventListener("keydown", e => { if (e.key === "Enter" && !$("#setDate").disabled) $("#setDate").click(); });
+$("#setDate").addEventListener("click", () => act("/api/date", { ids: [...selected], date: $("#dateInput").value }));
+$("#clearDate").addEventListener("click", () => act("/api/date", { ids: [...selected], date: null }));
 $("#selNone").addEventListener("click", () => { selected.clear(); refreshSelection(); });
 
 // ---------------------------------------------------------------- galleries + subjects (add/remove on the selection)
